@@ -1372,3 +1372,57 @@ a {
         grid-template-columns: 1fr;
     }
 }
+/* Відгуки: 2 картки на екрані + горизонтальний скрол для наступних */
+#reviewsGrid.reviews-grid {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 20px !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    padding-bottom: 10px;
+}
+
+/* Ховаємо смугу прокрутки, щоб виглядало охайно */
+#reviewsGrid.reviews-grid::-webkit-scrollbar {
+    display: none;
+}
+#reviewsGrid.reviews-grid {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+#reviewsGrid .review-card {
+    flex: 0 0 calc(50% - 10px) !important; /* рівно 2 картки на ширину екрана */
+    scroll-snap-align: start;
+    min-width: 0;
+    padding: 18px 20px;
+    border-radius: 14px;
+    gap: 14px;
+    align-items: center;
+    box-sizing: border-box;
+}
+
+#reviewsGrid .review-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+#reviewsGrid .review-content h3 {
+    font-size: 16px;
+    margin-bottom: 4px;
+}
+
+#reviewsGrid .review-content p {
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+@media (max-width: 768px) {
+    #reviewsGrid .review-card {
+        flex: 0 0 100% !important; /* на телефоні по 1 картці */
+    }
+}
