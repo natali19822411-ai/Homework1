@@ -1337,3 +1337,36 @@ a {
     object-fit: cover;
     display: block;
 }
+.reviews-grid,
+.reviews-list,
+.reviews-track {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.review-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px;
+    border-radius: 16px;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.review-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+    .reviews-grid,
+    .reviews-list,
+    .reviews-track {
+        grid-template-columns: 1fr;
+    }
+}
