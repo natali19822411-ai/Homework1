@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пледи — NZ Atelier</title>
+    <link rel="stylesheet" href="style/all.css">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #FAF6F0;
+            margin: 0;
+            color: #3C2F28;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .breadcrumbs {
+            padding: 20px 0 10px;
+            font-size: 13px;
+            color: #8C6D53;
+        }
+
+        .breadcrumbs a {
+            color: #8C6D53;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .breadcrumbs a:hover {
+            color: #3C2F28;
+        }
+
+        .breadcrumbs span {
+            margin: 0 6px;
+            opacity: 0.6;
+        }
+
+        .category-header {
+            padding: 20px 0 30px;
+            text-align: center;
+        }
+
+        .category-title {
+            font-size: 32px;
+            font-weight: 500;
+            margin: 0 0 10px;
+        }
+
+        .category-desc {
+            font-size: 15px;
+            color: #7A6B63;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Сетка карточек подкатегорий */
+        .subcategories-grid {
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 20px;
+            padding-bottom: 40px;
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 768px) {
+            .subcategories-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .subcategory-card {
+            background-color: #FFFFFF;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(60, 47, 40, 0.06);
+            display: flex;
+            flex-direction: column;
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .subcategory-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 30px rgba(60, 47, 40, 0.12);
+        }
+
+        .subcategory-card img {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            object-fit: cover;
+            object-position: center 65%;
+            display: block;
+        }
+
+        .subcard-img-placeholder {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            background-color: #F4E8E2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #8C6D53;
+            gap: 8px;
+        }
+
+        .subcard-content {
+            padding: 16px 18px;
+            background-color: #FFFFFF;
+        }
+
+        .subcard-content h3 {
+            font-size: 18px;
+            font-weight: 500;
+            color: #3C2F28;
+            margin: 0 0 6px 0;
+        }
+
+        .subcard-content p {
+            font-size: 13px;
+            color: #7A6B63;
+            margin: 0;
+            line-height: 1.45;
+        }
+
+        .site-footer {
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="container header-container">
+            <div class="header-logo">
+                <a href="index.html" style="font-family: 'Great Vibes', cursive; font-size: 38px; color: #3C2F28; text-decoration: none;">NZ</a>
+            </div>
+            <div class="header-actions">
+                <a href="search.html" class="action-btn" aria-label="Пошук"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></a>
+                <a href="profile.html" class="action-btn" aria-label="Профіль"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></a>
+                <a href="favorites.html" class="action-btn" aria-label="Обране"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg><span class="badge">0</span></a>
+                <a href="cart.html" class="action-btn" aria-label="Кошик"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg><span class="badge">0</span></a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Хлебные крошки -->
+        <nav class="breadcrumbs">
+            <a href="index.html">Головна</a>
+            <span>/</span>
+            <a href="decor.html">Пледи та декор</a>
+            <span>/</span>
+            <strong>Пледи</strong>
+        </nav>
+
+        <div class="category-header">
+            <h1 class="category-title">Пледи</h1>
+            <p class="category-desc">Оберіть тип пледа для перегляду наявних моделей та кольорів.</p>
+        </div>
+
+        <!-- 2 карточки -->
+        <div class="subcategories-grid">
+    <a href="plaids-plush.html" class="subcategory-card">
+        <img src="img/plaids-plush.jpg" alt="Плюшеві пледи">
+        <div class="subcard-content">
+            <h3>Плюшеві пледи</h3>
+            <p>Надзвичайно м'які та ніжні пледи з плюшевої пряжі.</p>
+        </div>
+    </a>
+
+    <a href="plaids-textured.html" class="subcategory-card">
+        <img src="img/plaids-textured.jpg" alt="Фактурні пледи">
+        <div class="subcard-content">
+            <h3>Фактурні пледи</h3>
+            <p>Рельєфні в'язані пледи з виразним візерунком та затишною текстурою.</p>
+        </div>
+    </a>
+</div>
+    </main>
+
+    <footer class="site-footer" style="background-color: #E8B9A1; padding: 18px 0 12px; margin-top: auto;">
+        <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-bottom: 12px; flex-wrap: wrap;">
+                
+                <!-- 1. Бренд -->
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <a href="index.html" style="font-family: 'Great Vibes', cursive; font-size: 30px; color: #3C2F28; text-decoration: none; line-height: 1;">NZ</a>
+                    <span style="font-size: 12px; color: #6B5B52; border-left: 1px solid rgba(60, 47, 40, 0.2); padding-left: 12px; max-width: 210px; line-height: 1.3;">
+                        Авторські в'язані сумки, рюкзаки та декор
+                    </span>
+                </div>
+
+                <!-- 2. Ссылки -->
+                <nav style="display: flex; gap: 20px;">
+                    <a href="about.html" style="color: #4A3B32; text-decoration: none; font-size: 13px; font-weight: 500;">Про нас</a>
+                    <a href="delivery.html" style="color: #4A3B32; text-decoration: none; font-size: 13px; font-weight: 500;">Доставка та оплата</a>
+                </nav>
+
+                <!-- 3. Блок контактов и соцсетей -->
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <a href="tel:+380978295959" style="color: #3C2F28; text-decoration: none; font-size: 13px; font-weight: 600;">097 829 59 59</a>
+                    <span style="font-size: 11px; color: #6B5B52; margin-right: 4px;">(Пн-Пт 10-19)</span>
+                    
+                    <!-- Instagram -->
+                    <a href="https://instagram.com/zima5008" target="_blank" rel="noopener" aria-label="Instagram" style="width: 26px; height: 26px; border-radius: 50%; background-color: rgba(60, 47, 40, 0.08); display: inline-flex; align-items: center; justify-content: center; color: #3C2F28; text-decoration: none;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                    </a>
+                    
+                    <!-- Telegram -->
+                    <a href="https://t.me/nataliya_zyma" target="_blank" rel="noopener" aria-label="Telegram" style="width: 26px; height: 26px; border-radius: 50%; background-color: rgba(60, 47, 40, 0.08); display: inline-flex; align-items: center; justify-content: center; color: #3C2F28; text-decoration: none;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    </a>
+                    
+                    <!-- Viber -->
+                    <a href="viber://chat?number=%2B380978295959" target="_blank" rel="noopener" aria-label="Viber" style="width: 26px; height: 26px; border-radius: 50%; background-color: rgba(60, 47, 40, 0.08); display: inline-flex; align-items: center; justify-content: center; color: #3C2F28; text-decoration: none;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                    </a>
+                </div>
+
+            </div>
+
+            <div style="border-top: 1px solid rgba(60, 47, 40, 0.12); padding-top: 10px; text-align: center; font-size: 11px; color: #6B5B52;">
+                <p style="margin: 0;">&copy; 2026 NZ Atelier. Всі права захищені.</p>
+            </div>
+
+        </div>
+    </footer>
+
+</body>
+</html>

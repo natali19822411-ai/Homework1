@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кошики — NZ Atelier</title>
+    <link rel="stylesheet" href="style/all.css">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #FAF6F0;
+            margin: 0;
+            color: #3C2F28;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .breadcrumbs {
+            padding: 20px 0 10px;
+            font-size: 13px;
+            color: #8C6D53;
+        }
+
+        .breadcrumbs a {
+            color: #8C6D53;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .breadcrumbs a:hover {
+            color: #3C2F28;
+        }
+
+        .breadcrumbs span {
+            margin: 0 6px;
+            opacity: 0.6;
+        }
+
+        .category-header {
+            padding: 10px 0 20px;
+            text-align: center;
+        }
+
+        .category-title {
+            font-size: 32px;
+            font-weight: 500;
+            margin: 0 0 10px;
+        }
+
+        .category-desc {
+            font-size: 15px;
+            color: #7A6B63;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Стилі для кнопок фільтрації */
+        .filter-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background-color: #FFFFFF;
+            border: 1px solid #E5DACE;
+            color: #7A6B63;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background-color: #3C2F28;
+            color: #FFFFFF;
+            border-color: #3C2F28;
+        }
+
+        /* Сетка товаров */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            padding-bottom: 60px;
+        }
+
+        @media (min-width: 768px) {
+            .products-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 24px;
+            }
+        }
+
+        .product-card {
+            background-color: #FFFFFF;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(60, 47, 40, 0.04);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+
+        .product-card.hide {
+            display: none;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(60, 47, 40, 0.08);
+        }
+
+        .product-image-wrap {
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            background-color: #F4E8E2;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-image-wrap img {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+        }
+
+        .stock-badge {
+            position: absolute !important;
+            top: 12px !important;
+            left: 12px !important;
+            padding: 5px 12px !important;
+            border-radius: 14px !important;
+            font-size: 12px !important;
+            font-weight: 500 !important;
+            z-index: 3 !important;
+            line-height: 1.2 !important;
+            backdrop-filter: none !important;
+        }
+
+        .stock-badge.in-stock {
+            background-color: #2E7D32 !important;
+            color: #FFFFFF !important;
+            border: none !important;
+        }
+
+        .stock-badge.on-order {
+            background-color: #C62828 !important;
+            color: #FFFFFF !important;
+            border: none !important;
+        }
+
+        .slider-btn {
+            position: absolute !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            width: 30px !important;
+            height: 30px !important;
+            border-radius: 50% !important;
+            border: none !important;
+            background-color: rgba(255, 255, 255, 0.9) !important;
+            color: #3C2F28 !important;
+            font-size: 16px !important;
+            line-height: 1 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            cursor: pointer !important;
+            z-index: 3 !important;
+            transition: background-color 0.2s !important;
+        }
+
+        .slider-btn:hover {
+            background-color: #FFFFFF !important;
+        }
+
+        .slider-btn.prev {
+            left: 12px !important;
+            right: auto !important;
+        }
+
+        .slider-btn.next {
+            right: 12px !important;
+            left: auto !important;
+        }
+
+        .photo-counter {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background-color: rgba(60, 47, 40, 0.72);
+            color: #FFFFFF;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            z-index: 2;
+        }
+
+        .product-fav-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: rgba(255, 255, 255, 0.85);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #3C2F28;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .product-info {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .product-category {
+            font-size: 11px;
+            color: #8C6D53;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .product-title {
+            font-size: 15px;
+            font-weight: 500;
+            margin: 0 0 6px 0;
+            color: #3C2F28;
+        }
+
+        .product-specs {
+            font-size: 12px;
+            color: #7A6B63;
+            line-height: 1.45;
+            margin: 0 0 12px 0;
+        }
+        .repeat-note {
+            background-color: #FAF6F0;
+            border: 1px solid #ECE2D8;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 11px;
+            color: #6B5B52;
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+
+        .product-bottom {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .product-price {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .btn-add-cart {
+            background-color: #3C2F28;
+            color: #FFFFFF;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .site-footer {
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="container header-container">
+            <div class="header-logo">
+                <a href="index.html" style="font-family: 'Great Vibes', cursive; font-size: 38px; color: #3C2F28; text-decoration: none;">NZ</a>
+            </div>
+            <div class="header-actions">
+                <a href="search.html" class="action-btn" aria-label="Пошук"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></a>
+                <a href="profile.html" class="action-btn" aria-label="Профіль"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></a>
+                <a href="favorites.html" class="action-btn" aria-label="Обране"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg><span class="badge">0</span></a>
+                <a href="cart.html" class="action-btn" aria-label="Кошик"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg><span class="badge">0</span></a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <nav class="breadcrumbs">
+            <a href="index.html">Головна</a>
+            <span>/</span>
+            <a href="decor.html">Пледи та декор</a>
+            <span>/</span>
+            <strong>Кошики</strong>
+        </nav>
+
+        <div class="category-header">
+            <h1 class="category-title">Інтер'єрні кошики</h1>
+            <p class="category-desc">В'язані кошики для затишного зберігання речей у вашому домі.</p>
+        </div>
+
+        <!-- Кнопки фильтрации -->
+        <div class="filter-buttons">
+            <button class="filter-btn active" data-filter="all">Всі розміри</button>
+            <button class="filter-btn" data-filter="small">Маленькі</button>
+            <button class="filter-btn" data-filter="medium">Середні</button>
+            <button class="filter-btn" data-filter="large">Великі</button>
+            <button class="filter-btn" data-filter="sets">Набори</button>
+        </div>
+
+        <!-- Витрина товаров с атрибутами data-category -->
+        <div class="products-grid">
+
+            <!-- Маленька корзинка 1 -->
+            <div class="product-card" data-category="small" data-photos='["img/mini/basket-mini-heart-1.jpg", "img/mini/basket-mini-heart-2.jpg"]' data-index="0">
+                <div class="product-image-wrap">
+                    <span class="stock-badge in-stock">В наявності</span>
+                    <img src="img/mini/basket-mini-heart-1.jpg" alt="Маленька корзинка Сердечко, світло-бежева">
+                    <button class="product-fav-btn" aria-label="В обране"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+                    <button class="slider-btn prev" onclick="changePhoto(this, -1)" aria-label="Попереднє фото">&#8249;</button>
+                    <button class="slider-btn next" onclick="changePhoto(this, 1)" aria-label="Наступне фото">&#8250;</button>
+                    <span class="photo-counter">1 / 2</span>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">Маленький · 8×8×9 см</span>
+                    <h3 class="product-title">Кошик "Сердечко" (світло-бежевий)</h3>
+                    <p class="product-specs">Пряжа: трикотажна · Дно: фанера</p>
+                    <div class="repeat-note">Можливий повтор в іншому кольорі чи розмірі під замовлення.</div>
+                    <div class="product-bottom">
+                        <span class="product-price">200 ₴</span>
+                        <button class="btn-add-cart">У кошик</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Маленька корзинка 2 -->
+            <div class="product-card" data-category="small" data-photos='["img/mini/basket-mini-pentagon-1.jpg", "img/mini/basket-mini-pentagon-2.jpg"]' data-index="0">
+                <div class="product-image-wrap">
+                    <span class="stock-badge in-stock">В наявності</span>
+                    <img src="img/mini/basket-mini-pentagon-1.jpg" alt="Маленька корзинка П'ятикутник, кавова">
+                    <button class="product-fav-btn" aria-label="В обране"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+                    <button class="slider-btn prev" onclick="changePhoto(this, -1)" aria-label="Попереднє фото">&#8249;</button>
+                    <button class="slider-btn next" onclick="changePhoto(this, 1)" aria-label="Наступне фото">&#8250;</button>
+                    <span class="photo-counter">1 / 2</span>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">Маленький · 9×9×9 см</span>
+                    <h3 class="product-title">Кошик "П'ятикутник" (кавовий)</h3>
+                    <p class="product-specs">Пряжа: трикотажна · Дно: фанера</p>
+                    <div class="repeat-note">Можливий повтор в іншому кольорі чи розмірі під замовлення.</div>
+                    <div class="product-bottom">
+                        <span class="product-price">200 ₴</span>
+                        <button class="btn-add-cart">У кошик</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Маленька корзинка 3 -->
+            <div class="product-card" data-category="small" data-photos='["img/mini/basket-mini-round-1.jpg", "img/mini/basket-mini-round-2.jpg"]' data-index="0">
+                <div class="product-image-wrap">
+                    <span class="stock-badge in-stock">В наявності</span>
+                    <img src="img/mini/basket-mini-round-1.jpg" alt="Маленька корзинка Кругла, світло-сіра">
+                    <button class="product-fav-btn" aria-label="В обране"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+                    <button class="slider-btn prev" onclick="changePhoto(this, -1)" aria-label="Попереднє фото">&#8249;</button>
+                    <button class="slider-btn next" onclick="changePhoto(this, 1)" aria-label="Наступне фото">&#8250;</button>
+                    <span class="photo-counter">1 / 2</span>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">Маленький · 10×10×10 см</span>
+                    <h3 class="product-title">Кошик "Круглий" (світло-сірий)</h3>
+                    <p class="product-specs">Пряжа: трикотажна · Дно: фанера</p>
+                    <div class="repeat-note">Можливий повтор в іншому кольорі чи розмірі під замовлення.</div>
+                    <div class="product-bottom">
+                        <span class="product-price">280 ₴</span>
+                        <button class="btn-add-cart">У кошик</button>
+                    </div>
+                </div>
+            </div>
+            <!-- Середня корзинка 1 -->
+            <div class="product-card" data-category="medium" data-photos='["img/medium/basket-medium-mickey-1.jpg", "img/medium/basket-medium-mickey-2.jpg"]' data-index="0">
+                <div class="product-image-wrap">
+                    <span class="stock-badge in-stock">В наявності</span>
+                    <img src="img/medium/basket-medium-mickey-1.jpg" alt="Середня корзинка Міккі Маус, зелена">
+                    <button class="product-fav-btn" aria-label="В обране"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+                    <button class="slider-btn prev" onclick="changePhoto(this, -1)" aria-label="Попереднє фото">&#8249;</button>
+                    <button class="slider-btn next" onclick="changePhoto(this, 1)" aria-label="Наступне фото">&#8250;</button>
+                    <span class="photo-counter">1 / 2</span>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">Середній · 14×13×5 см</span>
+                    <h3 class="product-title">Кошик "Міккі Маус" (зелений)</h3>
+                    <p class="product-specs">Пряжа: трикотажна · Дно: фанера</p>
+                    <div class="repeat-note">Можливий повтор в іншому кольорі чи розмірі під замовлення.</div>
+                    <div class="product-bottom">
+                        <span class="product-price">300 ₴</span>
+                        <button class="btn-add-cart">У кошик</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Середня корзинка 2 -->
+            <div class="product-card" data-category="medium" data-photos='["img/medium/basket-medium-beige-round-1.jpg", "img/medium/basket-medium-beige-round-2.jpg"]' data-index="0">
+                <div class="product-image-wrap">
+                    <span class="stock-badge in-stock">В наявності</span>
+                    <img src="img/medium/basket-medium-beige-round-1.jpg" alt="Середня корзинка Кругла, світло-бежева">
+                    <button class="product-fav-btn" aria-label="В обране"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+                    <button class="slider-btn prev" onclick="changePhoto(this, -1)" aria-label="Попереднє фото">&#8249;</button>
+                    <button class="slider-btn next" onclick="changePhoto(this, 1)" aria-label="Наступне фото">&#8250;</button>
+                    <span class="photo-counter">1 / 2</span>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">Середній · 15×15×7 см</span>
+                    <h3 class="product-title">Кошик "Круглий" (світло-бежевий)</h3>
+                    <p class="product-specs">Пряжа: трикотажна · Дно: фанера</p>
+                    <div class="repeat-note">Можливий повтор в іншому кольорі чи розмірі під замовлення.</div>
+                    <div class="product-bottom">
+                        <span class="product-price">360 ₴</span>
+                        <button class="btn-add-cart">У кошик</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Середня корзинка 3 -->
+            <div class="product-card" data-category="medium" data-photos='["img/medium/basket-medium-green-round-1.jpg", "img/medium/basket-medium-green-round-2.jpg"]' data-index="0">
+                <div class="product-image-wrap">
+                    <span class="stock-badge in-stock">В наявності</span>
+                    <img src="img/medium/basket-medium-green-round-1.jpg" alt="Середня корзинка Кругла, зелена">
+                    <button class="product-fav-btn" aria-label="В обране"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+                    <button class="slider-btn prev" onclick="changePhoto(this, -1)" aria-label="Попереднє фото">&#8249;</button>
+                    <button class="slider-btn next" onclick="changePhoto(this, 1)" aria-label="Наступне фото">&#8250;</button>
+                    <span class="photo-counter">1 / 2</span>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">Середній · 15×15×5 см</span>
+                    <h3 class="product-title">Кошик "Круглий" (зелений)</h3>
+                    <p class="product-specs">Пряжа: трикотажна · Дно: фанера</p>
+                    <div class="repeat-note">Можливий повтор в іншому кольорі чи розмірі під замовлення.</div>
+                    <div class="product-bottom">
+                        <span class="product-price">290 ₴</span>
+                        <button class="btn-add-cart">У кошик</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Середня корзинка 4 -->
+            <div class="product-card" data-category="medium" data-photos='["img/medium/basket-medium-white-pattern-1.jpg", "img/medium/basket-medium-white-pattern-2.jpg"]' data-index="0">
+                <div class="product-image-wrap">
+                    <span class="stock-badge in-stock">В наявності</span>
+                    <img src="img/medium/basket-medium-white-pattern-1.jpg" alt="Середня корзинка Кругла з малюнком, біла">
+                    <button class="product-fav-btn" aria-label="В обране"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+                    <button class="slider-btn prev" onclick="changePhoto(this, -1)" aria-label="Попереднє фото">&#8249;</button>
+                    <button class="slider-btn next" onclick="changePhoto(this, 1)" aria-label="Наступне фото">&#8250;</button>
+                    <span class="photo-counter">1 / 2</span>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">Середній · 15×15×8 см</span>
+                    <h3 class="product-title">Кошик "Круглий з малюнком" (білий)</h3>
+                    <p class="product-specs">Пряжа: трикотажна · Дно: фанера</p>
+                    <div class="repeat-note">Можливий повтор в іншому кольорі чи розмірі під замовлення.</div>
+                    <div class="product-bottom">
+                        <span class="product-price">320 ₴</span>
+                        <button class="btn-add-cart">У кошик</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Середня корзинка 5 -->
+            <div class="product-card" data-category="medium" data-photos='["img/medium/basket-medium-coffee-flower-1.jpg", "img/medium/basket-medium-coffee-flower-2.jpg"]' data-index="0">
+                <div class="product-image-wrap">
+                    <span class="stock-badge in-stock">В наявності</span>
+                    <img src="img/medium/basket-medium-coffee-flower-1.jpg" alt="Середня корзинка Квіточка, кавова">
+                    <button class="product-fav-btn" aria-label="В обране"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+                    <button class="slider-btn prev" onclick="changePhoto(this, -1)" aria-label="Попереднє фото">&#8249;</button>
+                    <button class="slider-btn next" onclick="changePhoto(this, 1)" aria-label="Наступне фото">&#8250;</button>
+                    <span class="photo-counter">1 / 2</span>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">Середній · 15×15×10 см</span>
+                    <h3 class="product-title">Кошик "Квіточка" (кавовий)</h3>
+                    <p class="product-specs">Пряжа: трикотажна · Дно: фанера</p>
+                    <div class="repeat-note">Можливий повтор в іншому кольорі чи розмірі під замовлення.</div>
+                    <div class="product-bottom">
+                        <span class="product-price">320 ₴</span>
+                        <button class="btn-add-cart">У кошик</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Середня корзинка 6 -->
+            <div class="product-card" data-category="medium" data-photos='["img/medium/basket-medium-coffee-square-1.jpg", "img/medium/basket-medium-coffee-square-2.jpg"]' data-index="0">
+                <div class="product-image-wrap">
+                    <span class="stock-badge in-stock">В наявності</span>
+                    <img src="img/medium/basket-medium-coffee-square-1.jpg" alt="Середня корзинка Квадратна, кавова">
+                    <button class="product-fav-btn" aria-label="В обране"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+                    <button class="slider-btn prev" onclick="changePhoto(this, -1)" aria-label="Попереднє фото">&#8249;</button>
+                    <button class="slider-btn next" onclick="changePhoto(this, 1)" aria-label="Наступне фото">&#8250;</button>
+                    <span class="photo-counter">1 / 2</span>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">Середній · 15×15×10 см</span>
+                    <h3 class="product-title">Кошик "Квадратний" (кавовий)</h3>
+                    <p class="product-specs">Пряжа: трикотажна · Дно: фанера</p>
+                    <div class="repeat-note">Можливий повтор в іншому кольорі чи розмірі під замовлення.</div>
+                    <div class="product-bottom">
+                        <span class="product-price">320 ₴</span>
+                        <button class="btn-add-cart">У кошик</button>
+                    </div>
+                </div>
+            </div>
+            <!-- Велика корзинка 1 -->
+            <div class="product-card" data-category="large" data-photos='["img/large/basket-large-green-oval-1.jpg", "img/large/basket-large-green-oval-2.jpg"]' data-index="0">
+                <div class="product-image-wrap">
+                    <span class="stock-badge in-stock">В наявності</span>
+                    <img src="img/large/basket-large-green-oval-1.jpg" alt="Велика корзинка Овальна, зелена">
+                    <button class="product-fav-btn" aria-label="В обране"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+                    <button class="slider-btn prev" onclick="changePhoto(this, -1)" aria-label="Попереднє фото">&#8249;</button>
+                    <button class="slider-btn next" onclick="changePhoto(this, 1)" aria-label="Наступне фото">&#8250;</button>
+                    <span class="photo-counter">1 / 2</span>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">Великий · 25×15×5 см</span>
+                    <h3 class="product-title">Кошик "Овальний" (зелений)</h3>
+                    <p class="product-specs">Пряжа: трикотажна · Дно: фанера</p>
+                    <div class="repeat-note">Можливий повтор в іншому кольорі чи розмірі під замовлення.</div>
+                    <div class="product-bottom">
+                        <span class="product-price">350 ₴</span>
+                        <button class="btn-add-cart">У кошик</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Велика корзинка 2 -->
+            <div class="product-card" data-category="large" data-photos='["img/large/basket-large-beige-oval-1.jpg", "img/large/basket-large-beige-oval-2.jpg"]' data-index="0">
+                <div class="product-image-wrap">
+                    <span class="stock-badge in-stock">В наявності</span>
+                    <img src="img/large/basket-large-beige-oval-1.jpg" alt="Велика корзинка Овальна, світло-бежева">
+                    <button class="product-fav-btn" aria-label="В обране"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+                    <button class="slider-btn prev" onclick="changePhoto(this, -1)" aria-label="Попереднє фото">&#8249;</button>
+                    <button class="slider-btn next" onclick="changePhoto(this, 1)" aria-label="Наступне фото">&#8250;</button>
+                    <span class="photo-counter">1 / 2</span>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">Великий · 25×13×7 см</span>
+                    <h3 class="product-title">Кошик "Овальний" (світло-бежевий)</h3>
+                    <p class="product-specs">Пряжа: трикотажна · Дно: фанера</p>
+                    <div class="repeat-note">Можливий повтор в іншому кольорі чи розмірі під замовлення.</div>
+                    <div class="product-bottom">
+                        <span class="product-price">380 ₴</span>
+                        <button class="btn-add-cart">У кошик</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Серветниця -->
+            <div class="product-card" data-category="large" data-photos='["img/large/basket-large-napkin-box-1.jpg", "img/large/basket-large-napkin-box-2.jpg"]' data-index="0">
+                <div class="product-image-wrap">
+                    <span class="stock-badge in-stock">В наявності</span>
+                    <img src="img/large/basket-large-napkin-box-1.jpg" alt="Серветниця в'язана, світло-сіра">
+                    <button class="product-fav-btn" aria-label="В обране"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+                    <button class="slider-btn prev" onclick="changePhoto(this, -1)" aria-label="Попереднє фото">&#8249;</button>
+                    <button class="slider-btn next" onclick="changePhoto(this, 1)" aria-label="Наступне фото">&#8250;</button>
+                    <span class="photo-counter">1 / 2</span>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">Серветниця · 19×13×9 см</span>
+                    <h3 class="product-title">Серветниця в'язана (світло-сіра)</h3>
+                    <p class="product-specs">Пряжа: трикотажна · Дно та кришка: фанера</p>
+                    <div class="repeat-note">Можливий повтор в іншому кольорі чи розмірі під замовлення.</div>
+                    <div class="product-bottom">
+                        <span class="product-price">450 ₴</span>
+                        <button class="btn-add-cart">У кошик</button>
+                    </div>
+                </div>
+            </div>
+            <!-- Набір 1 -->
+            <div class="product-card" data-category="sets" data-photos='["img/sets/basket-set-coffee-1.jpg", "img/sets/basket-set-coffee-2.jpg"]' data-index="0">
+                <div class="product-image-wrap">
+                    <span class="stock-badge on-order">Під замовлення</span>
+                    <img src="img/sets/basket-set-coffee-1.jpg" alt="Набір кошиків кавовий, 3 шт.">
+                    <button class="product-fav-btn" aria-label="В обране"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+                    <button class="slider-btn prev" onclick="changePhoto(this, -1)" aria-label="Попереднє фото">&#8249;</button>
+                    <button class="slider-btn next" onclick="changePhoto(this, 1)" aria-label="Наступне фото">&#8250;</button>
+                    <span class="photo-counter">1 / 2</span>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">Набір · 3 кошики (2 середніх, 1 маленький)</span>
+                    <h3 class="product-title">Набір "Кавовий" (квадратний, квіточка, круглий)</h3>
+                    <p class="product-specs">Пряжа: трикотажна · Дно: фанера</p>
+                    <div class="repeat-note">Можливий повтор у будь-якому кольорі, формі та висоті, з будь-якою кількістю.</div>
+                    <div class="product-bottom">
+                        <span class="product-price">800 ₴</span>
+                        <button class="btn-add-cart">У кошик</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Набір 2 -->
+            <div class="product-card" data-category="sets" data-photos='["img/sets/basket-set-beige-1.jpg", "img/sets/basket-set-beige-2.jpg"]' data-index="0">
+                <div class="product-image-wrap">
+                    <span class="stock-badge on-order">Під замовлення</span>
+                    <img src="img/sets/basket-set-beige-1.jpg" alt="Набір кошиків світло-бежевий, 3 шт.">
+                    <button class="product-fav-btn" aria-label="В обране"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+                    <button class="slider-btn prev" onclick="changePhoto(this, -1)" aria-label="Попереднє фото">&#8249;</button>
+                    <button class="slider-btn next" onclick="changePhoto(this, 1)" aria-label="Наступне фото">&#8250;</button>
+                    <span class="photo-counter">1 / 2</span>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">Набір · 3 кошики (2 середніх, 1 великий)</span>
+                    <h3 class="product-title">Набір "Світло-бежевий" (Міккі Маус, овальний, круглий)</h3>
+                    <p class="product-specs">Пряжа: трикотажна · Дно: фанера</p>
+                    <div class="repeat-note">Можливий повтор у будь-якому кольорі, формі та висоті, з будь-якою кількістю.</div>
+                    <div class="product-bottom">
+                        <span class="product-price">900 ₴</span>
+                        <button class="btn-add-cart">У кошик</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Набір 3 -->
+            <div class="product-card" data-category="sets" data-photos='["img/sets/basket-set-green-1.jpg", "img/sets/basket-set-green-2.jpg"]' data-index="0">
+                <div class="product-image-wrap">
+                    <span class="stock-badge on-order">Під замовлення</span>
+                    <img src="img/sets/basket-set-green-1.jpg" alt="Набір кошиків зелений, 3 шт.">
+                    <button class="product-fav-btn" aria-label="В обране"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+                    <button class="slider-btn prev" onclick="changePhoto(this, -1)" aria-label="Попереднє фото">&#8249;</button>
+                    <button class="slider-btn next" onclick="changePhoto(this, 1)" aria-label="Наступне фото">&#8250;</button>
+                    <span class="photo-counter">1 / 2</span>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">Набір · 3 кошики (великий, середній, маленький)</span>
+                    <h3 class="product-title">Набір "Зелений" (овальний, круглий, сердечко)</h3>
+                    <p class="product-specs">Пряжа: трикотажна · Дно: фанера</p>
+                    <div class="repeat-note">Можливий повтор у будь-якому кольорі, формі та висоті, з будь-якою кількістю.</div>
+                    <div class="product-bottom">
+                        <span class="product-price">750 ₴</span>
+                        <button class="btn-add-cart">У кошик</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Набір 4 -->
+            <div class="product-card" data-category="sets" data-photos='["img/sets/basket-set-grey-napkin-1.jpg", "img/sets/basket-set-grey-napkin-2.jpg"]' data-index="0">
+                <div class="product-image-wrap">
+                    <span class="stock-badge on-order">Під замовлення</span>
+                    <img src="img/sets/basket-set-grey-napkin-1.jpg" alt="Набір світло-сірий: серветниця та маленький кошик">
+                    <button class="product-fav-btn" aria-label="В обране"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+                    <button class="slider-btn prev" onclick="changePhoto(this, -1)" aria-label="Попереднє фото">&#8249;</button>
+                    <button class="slider-btn next" onclick="changePhoto(this, 1)" aria-label="Наступне фото">&#8250;</button>
+                    <span class="photo-counter">1 / 2</span>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">Набір · Серветниця + маленький кошик</span>
+                    <h3 class="product-title">Набір "Світло-сірий" (серветниця та кошик)</h3>
+                    <p class="product-specs">Пряжа: трикотажна · Дно: фанера</p>
+                    <div class="repeat-note">Можливий повтор у будь-якому кольорі, формі та висоті, з будь-якою кількістю.</div>
+                    <div class="product-bottom">
+                        <span class="product-price">720 ₴</span>
+                        <button class="btn-add-cart">У кошик</button>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </main>
+
+    <footer class="site-footer" style="background-color: #E8B9A1; padding: 18px 0 12px; margin-top: auto;">
+        <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-bottom: 12px; flex-wrap: wrap;">
+                
+                <!-- 1. Бренд -->
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <a href="index.html" style="font-family: 'Great Vibes', cursive; font-size: 30px; color: #3C2F28; text-decoration: none; line-height: 1;">NZ</a>
+                    <span style="font-size: 12px; color: #6B5B52; border-left: 1px solid rgba(60, 47, 40, 0.2); padding-left: 12px; max-width: 210px; line-height: 1.3;">
+                        Авторські в'язані сумки, рюкзаки та декор
+                    </span>
+                </div>
+
+                <!-- 2. Посилання -->
+                <nav style="display: flex; gap: 20px;">
+                    <a href="about.html" style="color: #4A3B32; text-decoration: none; font-size: 13px; font-weight: 500;">Про нас</a>
+                    <a href="delivery.html" style="color: #4A3B32; text-decoration: none; font-size: 13px; font-weight: 500;">Доставка та оплата</a>
+                </nav>
+
+                <!-- 3. Блок контактів і соцмереж -->
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <a href="tel:+380978295959" style="color: #3C2F28; text-decoration: none; font-size: 13px; font-weight: 600;">097 829 59 59</a>
+                    <span style="font-size: 11px; color: #6B5B52; margin-right: 4px;">(Пн-Пт 10-19)</span>
+                    
+                    <!-- Instagram -->
+                    <a href="https://instagram.com/zima5008" target="_blank" rel="noopener" aria-label="Instagram" style="width: 26px; height: 26px; border-radius: 50%; background-color: rgba(60, 47, 40, 0.08); display: inline-flex; align-items: center; justify-content: center; color: #3C2F28; text-decoration: none;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                    </a>
+                    
+                    <!-- Telegram -->
+                    <a href="https://t.me/nataliya_zyma" target="_blank" rel="noopener" aria-label="Telegram" style="width: 26px; height: 26px; border-radius: 50%; background-color: rgba(60, 47, 40, 0.08); display: inline-flex; align-items: center; justify-content: center; color: #3C2F28; text-decoration: none;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    </a>
+                    
+                    <!-- Viber -->
+                    <a href="viber://chat?number=%2B380978295959" target="_blank" rel="noopener" aria-label="Viber" style="width: 26px; height: 26px; border-radius: 50%; background-color: rgba(60, 47, 40, 0.08); display: inline-flex; align-items: center; justify-content: center; color: #3C2F28; text-decoration: none;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                    </a>
+                </div>
+
+            </div>
+
+            <div style="border-top: 1px solid rgba(60, 47, 40, 0.12); padding-top: 10px; text-align: center; font-size: 11px; color: #6B5B52;">
+                <p style="margin: 0;">&copy; 2026 NZ Atelier. Всі права захищені.</p>
+            </div>
+
+        </div>
+    </footer>
+
+    <!-- Скрипт фильтрации и переключения фото -->
+    <script>
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const productCards = document.querySelectorAll('.product-card');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const filter = btn.getAttribute('data-filter');
+
+                productCards.forEach(card => {
+                    if (filter === 'all' || card.getAttribute('data-category') === filter) {
+                        card.classList.remove('hide');
+                    } else {
+                        card.classList.add('hide');
+                    }
+                });
+            });
+        });
+
+        function changePhoto(btn, step) {
+            const card = btn.closest('.product-card');
+            const photos = JSON.parse(card.getAttribute('data-photos'));
+            let currentIndex = parseInt(card.getAttribute('data-index'), 10);
+
+            currentIndex = (currentIndex + step + photos.length) % photos.length;
+            card.setAttribute('data-index', currentIndex);
+
+            const img = card.querySelector('img');
+            const counter = card.querySelector('.photo-counter');
+
+            img.src = photos[currentIndex];
+            counter.textContent = `${currentIndex + 1} / ${photos.length}`;
+        }
+    </script>
+    <script src="js/shop.js"></script>
+
+</body>
+</html>

@@ -1,343 +1,716 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="uk">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style/all.css">
-    <title>Courses Platform</title>
+    <title>Кошик — NZ Atelier</title>
+    <link rel="stylesheet" href="style/all.css">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+    <style>
+        .nz-hero-flex {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 40px;
+        }
+        .nz-hero-text {
+            flex: 1;
+            text-align: left;
+        }
+        .nz-hero-media {
+            flex: 1.1;
+            display: flex;
+            justify-content: flex-end;
+        }
+        .nz-advantages-flex {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 36px;
+        }
+        .nz-advantages-intro {
+            width: 34%;
+            flex-shrink: 0;
+            text-align: left;
+        }
+        .nz-advantages-grid {
+            width: 62%;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 28px 20px;
+        }
+        .nz-reviews-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .nz-review-form-card {
+            display: none;
+            background: #FFFFFF;
+            border-radius: 16px;
+            padding: 22px 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 6px 20px rgba(60, 47, 40, 0.06);
+        }
+        .nz-review-form-title {
+            margin: 0 0 14px;
+            font-size: 18px;
+            font-weight: 500;
+            color: #3C2F28;
+        }
+        .nz-review-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .nz-review-form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+        .nz-review-input {
+            padding: 10px 12px;
+            border: 1px solid #DFCFC4;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 13.5px;
+            color: #3C2F28;
+            background: #FAF6F0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .nz-review-textarea {
+            padding: 10px 12px;
+            border: 1px solid #DFCFC4;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 13.5px;
+            color: #3C2F28;
+            background: #FAF6F0;
+            resize: vertical;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .nz-review-status {
+            display: none;
+            margin: 0;
+            font-size: 13.5px;
+            color: #4A3B32;
+        }
+        .nz-review-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .nz-review-cancel-btn {
+            padding: 10px 16px;
+            border: 1px solid #DFCFC4;
+            border-radius: 10px;
+            background: #FAF6F0;
+            color: #3C2F28;
+            font-family: inherit;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .nz-review-product-tag {
+            font-size: 12px;
+            color: #8C776B;
+            margin-bottom: 4px;
+        }
+        .nz-footer-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .nz-footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .nz-footer-nav {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .nz-footer-contacts {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+            .nz-hero-flex {
+                flex-direction: column;
+                gap: 24px;
+            }
+            .nz-hero-text {
+                text-align: center;
+                width: 100%;
+            }
+            .nz-hero-media {
+                justify-content: center;
+                width: 100%;
+            }
+            .nz-hero-media img {
+                max-width: 100%;
+            }
+            .nz-advantages-flex {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 24px;
+            }
+            .nz-advantages-intro,
+            .nz-advantages-grid {
+                width: 100%;
+            }
+            .nz-advantages-grid {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+            .nz-footer-top,
+            .nz-footer-brand,
+            .nz-footer-nav,
+            .nz-footer-contacts {
+                justify-content: center;
+                text-align: center;
+            }
+        }
+    </style>
 </head>
-
 <body>
-    <header class="container header">
-         
-           
-       <div class="head__box">
-         <a class="logo" href="index.html" aria-label="Go to UpDate home page">
-            <img src="img/img.logo.svg" alt="">
-            UpDate
-        </a>
-        <nav class="nav" aria-label="Main navigation">
-            <ul class="nav__list">
-                <li>
-                    <a class="link" href="#" aria-label="Go to Courses">Courses</a>
-                </li>
-                 <li>
-                    <a class="link" href="#" aria-label="Go to Teachers">Teachers</a>
-                </li>
-                 <li>
-                    <a class="link" href="#" aria-label="Go to Blog">Blog</a>
-                </li>
-            </ul>
-        </nav>
 
-       </div>
-        <div class="btn-box">
-             <a class="header__link" href="#" aria-label="Change language">
-                En
-            </a>
-             <a class="header__link" href="#" aria-label="Sign in to your account">
-                Sign In
-            </a>
-            <a class="header__btn" href="#" aria-label="Start free trial">
-                Trial free
-            </a>
-        </div>   
-        
+    <!-- Шапка сайта (Header) -->
+    <header class="site-header">
+        <div class="container header-container">
+            <!-- Логотип -->
+            <div class="header-logo">
+                <a href="index.html">NZ</a>
+            </div>
 
+            <!-- Иконки действий с переходами на страницы -->
+            <div class="header-actions">
+                <!-- 1. Поиск -->
+                <a href="search.html" class="action-btn search-btn" aria-label="Пошук">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </a>
+
+                <!-- 2. Профиль -->
+                <a href="profile.html" class="action-btn profile-btn" aria-label="Профіль">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </a>
+                
+                <!-- 3. Избранное -->
+                <a href="favorites.html" class="action-btn favorite-btn" aria-label="Обране">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                    <span class="badge">0</span>
+                </a>
+
+                <!-- 4. Корзина -->
+                <a href="cart.html" class="action-btn cart-btn" aria-label="Кошик">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    <span class="badge">0</span>
+                </a>
+            </div>
+        </div>
     </header>
 
-    <main>
-        <section class="offer container">
-            <div class="offer__holder">
-                <h1 class="offer__title">
-                Explore thousands of hands-on creative classes.
-            </h1>
-            <p class="offer__description">
-                Start learning for free <a href="#" aria-label="Start learning for free">free</a>
-            </p>
-            <button class="button" type="button" aria-label="Choose a course">
-                Choose a course
-            </button>
-            <p class="offer__sale" aria-label="50 percent discount">
-                50%
-            </p>
-            <p class="offer__time">
-                <time aria-label="24 days, 17 hours, 44 minutes and 16 seconds remaining">
-                 24 Days 17:44:16   
-                </time>
+    <!-- Главный блок (Hero) -->
+    <section class="hero-section" style="padding: 45px 20px 30px 20px; background-color: #FAF8F5; margin-bottom: 0;">
+        <div class="container nz-hero-flex">
             
-            </p>
+            <div class="nz-hero-text">
+                <h1 style="font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 600; color: #3D312E; margin: 0 0 18px 0; line-height: 1.15;">
+                    В'язані речі ручної роботи
+                </h1>
+                <p style="font-size: 14px; font-weight: 300; color: #6B5B52; line-height: 1.6; margin: 0 0 28px 0;">
+                    Сумки, аксесуари та декор, створені вручну з турботою про деталі та ваш особливий стиль.
+                </p>
+                <a href="#catalog" style="display: inline-block; padding: 12px 34px; background-color: #3D312E; color: #FFFFFF; text-decoration: none; border-radius: 6px; font-size: 14px;">
+                    Каталог
+                </a>
             </div>
-            <ul class="offer__list" aria-label="Available professions">
-                <li class="offer__marketer offer__item">
-                    Marketer
-                </li>
-                <li class="offer__illustrator offer__item">
-                    Illustrator
-                </li>
-                <li class="offer__animator offer__item">
-                    Animator
-                </li>
-                <li class="offer__programmer offer__item">
-                    Programmer
-                </li>
-                <li class="offer__designer offer__item">
-                    Designer
-                </li>
-                <li class="offer__photographer offer__item">
-                    Photographer
-                </li>
 
-            </ul>
-            <img class="offer__image" src="img/logo.svg" alt="Young man pointing to the course offer">
-                
+            <div class="nz-hero-media">
+                <img src="img/banner-handmade.jpg" alt="В'язані речі ручної роботи NZ Atelier" style="width: 100%; max-width: 480px; height: auto; border-radius: 12px; display: block;">
+            </div>
 
+        </div>
+    </section>
+
+    <!-- Секция категорий / товаров -->
+    <section id="catalog" class="catalog">
+        <div class="container">
+            <h2 class="section-title">Наші вироби</h2>
+            <div class="categories-grid">
+
+                <!-- Карточка 1 -->
+                <a href="bags.html" class="category-card" style="text-decoration: none; color: inherit;">
+                   <img src="img/category-bags.jpg" alt="В'язані сумки та рюкзаки" style="width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block;">
+                    <div class="card-content">
+                       <h3>В'язані сумки та рюкзаки</h3>
+                       <p>Сумки з канви, в'язані сумки та рюкзаки.</p>
+                    </div>
+                </a>
+
+                <!-- Карточка 2 -->
+                <div class="category-card" style="position: relative; opacity: 0.85;">
+                    <span style="position: absolute; top: 12px; right: 12px; background-color: #3C2F28; color: #FFFFFF; font-size: 12px; padding: 4px 10px; border-radius: 20px; z-index: 2;">Незабаром</span>
+                    <img src="img/category-toys.jpg" alt="Дитячі іграшки" style="width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block;">
+                    <div class="card-content">
+                      <h3>Дитячі іграшки</h3>
+                      <p>М'які іграшки, створені з турботою (незабаром у продажу).</p>
+                    </div>
+                </div>
+
+                <!-- Карточка 3 (Заглушка) -->
+                <div class="category-card" style="position: relative; opacity: 0.85;">
+                    <span style="position: absolute; top: 12px; right: 12px; background-color: #3C2F28; color: #FFFFFF; font-size: 12px; padding: 4px 10px; border-radius: 20px; z-index: 2;">Незабаром</span>
+                    <img src="img/category-clothes.jpg" alt="Дитячий одяг" style="width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block;">
+                    <div class="card-content">
+                       <h3>Дитячий одяг</h3>
+                       <p>Затишні в'язані речі для малечі (незабаром у продажу).</p>
+                    </div>
+                </div>
+
+                <a href="decor.html" class="category-card" style="text-decoration: none; color: inherit;">
+                    <img src="img/decor.jpg" alt="Пледи та декор" style="width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 65%; display: block;">
+                    <div class="card-content">
+                        <h3>Пледи та декор</h3>
+                        <p>Теплі вироби для затишку вашого дому.</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Блок преимущества -->
+    <section class="advantages-section" style="padding: 65px 20px; background-color: #F5E4DC;">
+        <div class="container nz-advantages-flex">
             
-
-        </section>
-        <section class="learn">
-            <div class="learn__text">
-                <h2 class="learn__title">
-                    What you will learn
-
+            <!-- Левая колонка: Заголовок и текст -->
+            <div class="nz-advantages-intro">
+                <h2 style="font-family: 'Cormorant Garamond', serif; font-size: 34px; font-weight: 600; color: #3D312E; margin: 0 0 14px 0; line-height: 1.15;">
+                    Наші переваги
                 </h2>
-                <p class="learn__descrsptson">
-                    Up-to-date knowledge from recognized market experts for beginners and practitioners
+                <p style="font-size: 13px; font-weight: 300; color: #6B5B52; line-height: 1.6; margin: 0;">
+                    Ми створюємо вироби вручну, приділяючи увагу кожній деталі. Поєднуємо якісні матеріали, практичність та унікальний дизайн.
+                </p>
+            </div>
 
-                </p>
-                <p class="learn__descrsptson">
-                    On the platform, you can gain knowledge on current topics and
-in-demand skills. All courses are aimed at practice: we monitor the relevance of the material and help with employment and internship
-                </p>
+            <!-- Правая колонка: 4 пункта сеткой 2x2 с цветными иконками -->
+            <div class="nz-advantages-grid">
+                
+                <!-- Пункт 1 -->
+                <div style="display: flex; align-items: flex-start; gap: 12px;">
+                    <span style="font-size: 24px; line-height: 1; flex-shrink: 0; margin-top: 2px;">✏️</span>
+                    <div>
+                        <h4 style="font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 600; color: #3D312E; margin: 0 0 4px 0; line-height: 1.2;">
+                            Індивідуальне замовлення
+                        </h4>
+                        <p style="font-size: 12px; font-weight: 300; color: #6B5B52; margin: 0; line-height: 1.4;">
+                            Враховуємо всі ваші побажання щодо кольору та розміру.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Пункт 2 -->
+                <div style="display: flex; align-items: flex-start; gap: 12px;">
+                    <span style="font-size: 24px; line-height: 1; flex-shrink: 0; margin-top: 2px;">📦</span>
+                    <div>
+                        <h4 style="font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 600; color: #3D312E; margin: 0 0 4px 0; line-height: 1.2;">
+                            Доставка по Україні
+                        </h4>
+                        <p style="font-size: 12px; font-weight: 300; color: #6B5B52; margin: 0; line-height: 1.4;">
+                            Надсилаємо Новою Поштою, Укрпоштою або Meest.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Пункт 3 -->
+                <div style="display: flex; align-items: flex-start; gap: 12px;">
+                    <span style="font-size: 24px; line-height: 1; flex-shrink: 0; margin-top: 2px;">🎁</span>
+                    <div>
+                        <h4 style="font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 600; color: #3D312E; margin: 0 0 4px 0; line-height: 1.2;">
+                            Подарункове оформлення
+                        </h4>
+                        <p style="font-size: 12px; font-weight: 300; color: #6B5B52; margin: 0; line-height: 1.4;">
+                            Красиво та естетично оформимо кожне замовлення.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Пункт 4 -->
+                <div style="display: flex; align-items: flex-start; gap: 12px;">
+                    <span style="font-size: 24px; line-height: 1; flex-shrink: 0; margin-top: 2px;">❤️</span>
+                    <div>
+                        <h4 style="font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 600; color: #3D312E; margin: 0 0 4px 0; line-height: 1.2;">
+                            З любов'ю в кожному стібку
+                        </h4>
+                        <p style="font-size: 12px; font-weight: 300; color: #6B5B52; margin: 0; line-height: 1.4;">
+                            Ручна робота, що дарує відчуття затишку та тепла.
+                        </p>
+                    </div>
+                </div>
 
             </div>
-            <div class="learn__counters-item">
-                <p class="learn__counters-number">
-                    56
-                </p>
-                <p class="learn__counters-descript">
-                    Courses
-                </p>
-            </div>
-            
-            <div class="learn__counters-item">
-                <p class="learn__counters-number">
-                    108
-                </p>
-                <p class="learn__counters-descript">
-                    Curators
-                </p>
-            </div>
-            <div class="learn__counters-item">
-                <p class="learn__counters-number">
-                    3 723
-                </p>
-                <p class="learn__counters-descript">
-                    Graduates
-                </p>
-            </div>
-               
+        </div>
+    </section>
 
-        </section>
-        <section class="discover">
-            <h2 class="discover__title">
-                Discover Lifelong Learning
-            </h2>
-            <ul class="discover__list">
-                <li>
-                    <button class="discover__button" type="button" aria-label="Show popular courses">
-                        Popular
-                    </button>
-                </li>
-                <li>
-                    <button class="discover__button" type="button" aria-label="Show animation courses">
-                        Animation
-                    </button>
-                </li>
-                <li>
-                    <button class="discover__button" type="button" aria-label="Show design courses">
-                        Design
-                    </button>
-                </li>
-                <li>
-                    <button class="discover__button" type="button" aria-label="Show illustration courses">
-                        Illustration
-                    </button>
-                </li>
-                <li>
-                    <button class="discover__button" type="button" aria-label="Show programming courses">
-                        Programming
-                    </button>
-                </li>
-                <li>
-                    <button class="discover__button" type="button" aria-label="Show photo and film courses">
-                        Photo & Film
-                    </button>
-                </li>
-                <li>
-                    <button class="discover__button" type="button" aria-label="Show marketing courses">
-                        Marketing
-                    </button>
-                </li>
-            </ul>
-            <a href="#" aria-label="See more courses">
-                See more
-                <img src="img/see.moo.errow.svg" alt="">
-            </a>
-            <div class="discover__cards">
-                <article class="discover__card-item">
-                    <img src="img/card-img1.jpg" alt="Sales Marketing">
-                    <h3 class="discover__card-title">
-                       Sales Marketing 
-                    </h3>
-                    <p class="discover__card-length">
-                        6 months
-                    </p>
-                </article>
-                 <article class="discover__card-item">
-                    <img src="img/card-img2.jpg" alt="Data analytics">
-                    <h3 class="discover__card-title">
-                       Data analytics 
-                    </h3>
-                    <p class="discover__card-length">
-                        9 months
-                    </p>
-                </article>
-                 <article class="discover__card-item">
-                    <img src="img/card-img3.jpg" alt="Design art">
-                    <h3 class="discover__card-title">
-                       Design art 
-                    </h3>
-                    <p class="discover__card-length">
-                        4 months
-                    </p>
-                </article>
-                 <article class="discover__card-item">
-                    <img src="img/card-img4.jpg" alt="Animation">
-                    <h3 class="discover__card-title">
-                       Animation
-                    </h3>
-                    <p class="discover__card-length">
-                        8 months
-                    </p>
-                </article>
-            </div>
-        </section>
-        <section class="find-progrem">
+    <!-- Блок отзывов -->
+    <section class="reviews">
+        <div class="reviews-wrapper">
             <div class="container">
-                <div class="find-progrem__text">
-                    <h2 class="find-progrem__title">
-                        Can't find a suitable program?
+                
+                <div class="reviews-header">
+                    <h2 class="section-title">Відгуки наших клієнтів</h2>
+                    <div class="nz-reviews-controls">
+                        <button type="button" id="toggleReviewFormBtn" class="btn-action" style="padding: 9px 18px; font-size: 13px;">Залишити відгук</button>
+                        <div class="reviews-arrows">
+                            <button type="button" class="arrow-btn" id="prevBtn">&larr;</button>
+                            <button type="button" class="arrow-btn" id="nextBtn">&rarr;</button>
+                        </div>
+                    </div>
+                </div>
 
+                <!-- Форма додавання відгуку -->
+                <div id="reviewFormWrap" class="nz-review-form-card">
+                    <h3 class="nz-review-form-title">Поділіться враженням про виріб</h3>
+                    <form id="newReviewForm" class="nz-review-form">
+                        <div class="nz-review-form-grid">
+                            <input type="text" id="revName" placeholder="Ваше ім'я *" required class="nz-review-input">
+                            <input type="text" id="revProduct" placeholder="Який виріб замовляли (наприклад, Сумка, Кошик, Плед)" class="nz-review-input">
+                            <select id="revRating" class="nz-review-input">
+                                <option value="5">★★★★★ (5 з 5)</option>
+                                <option value="4">★★★★☆ (4 з 5)</option>
+                                <option value="3">★★★☆☆ (3 з 5)</option>
+                            </select>
+                        </div>
+                        <textarea id="revText" rows="3" placeholder="Ваш відгук про якість, колір або доставку *" required class="nz-review-textarea"></textarea>
+                        <p id="revStatusMsg" class="nz-review-status"></p>
+                        <div class="nz-review-actions">
+                            <button type="submit" class="btn-action" id="submitReviewBtn">Опублікувати відгук</button>
+                            <button type="button" id="cancelReviewBtn" class="nz-review-cancel-btn">Скасувати</button>
+                        </div>
+                    </form>
+                </div>
 
-                    </h2>
-                    <p class="find-progrem__description">
-                        We will help you with the choice!
+                <div class="reviews-grid" id="reviewsGrid">
+                    
+                    <div class="review-card">
+                        <img src="img/olena.jpg" alt="Олена" class="review-avatar">
+                        <div class="review-content">
+                            <h3>Олена</h3>
+                            <div class="review-stars">★★★★★</div>
+                            <p>Замовляла в'язану іграшку на подарунок. Дуже мила та якісна, дитині сподобалась.</p>
+                        </div>
+                    </div>
 
-                    </p>
+                    <div class="review-card">
+                        <img src="img/mariya.jpg" alt="Марія" class="review-avatar">
+                        <div class="review-content">
+                            <h3>Марія</h3>
+                            <div class="review-stars">★★★★★</div>
+                            <p>Дуже гарна сумка, акуратно зв'язана. Повністю задоволена замовленням.</p>
+                        </div>
+                    </div>
+
+                    <div class="review-card">
+                        <img src="img/svitlana.jpg" alt="Світлана" class="review-avatar">
+                        <div class="review-content">
+                            <h3>Світлана</h3>
+                            <div class="review-stars">★★★★★</div>
+                            <p>Замовляла ковдру для дому. Дуже теплий, м'який та неймовірно красивий. Дякую за майстерність!</p>
+                        </div>
+                    </div>
 
                 </div>
-                
-            
-            <form action="https://fom.in.ua/echo" class="find-progrem__form">
-                <label for="name" class="visually-hidden">Name</label>
-                <input type="text" id="name" name="name" placeholder="Name" autocomplete="name" required>
-                <label for="email" class="visually-hidden">Email</label>
-                <input type="email" id="email" name="email" placeholder="Email" autocomplete="email" required>
-                <button class="find-progrem__button" type="submit" aria-label="Submit form and get help choosing a program">
-                    Help me
-                </button>
-            </form>
+
+                <!-- Точки слайдера -->
+                <div class="reviews-dots" id="reviewsDots"></div>
+
             </div>
-        </section>
-    </main>
-    <footer class="footer">
+        </div>
+    </section>
 
-    <div class="footer__container">
+    <script>
+        (function () {
+            const STORAGE_KEY = 'nz_atelier_custom_reviews_v1';
+            const TG_TOKEN = '9142212670:AAE51QuwiRVaR7k7VpA_s7bukt4_C5hIyXo';
+            const TG_CHAT_ID = '899788236';
 
-        <div class="footer__info">
-            <a class="logo" href="index.html" aria-label="Go to UpDate home page">
-                <img src="img/img1.logo.svg" alt="">
-                <span>UpDate</span>
+            const grid = document.getElementById('reviewsGrid');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const dotsContainer = document.getElementById('reviewsDots');
+            const toggleBtn = document.getElementById('toggleReviewFormBtn');
+            const formWrap = document.getElementById('reviewFormWrap');
+            const cancelBtn = document.getElementById('cancelReviewBtn');
+            const form = document.getElementById('newReviewForm');
+            const statusMsg = document.getElementById('revStatusMsg');
+
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function starsString(rating) {
+                const count = Math.max(1, Math.min(5, parseInt(rating, 10) || 5));
+                return '★'.repeat(count) + '☆'.repeat(5 - count);
+            }
+
+            function loadCustomReviews() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    const parsed = raw ? JSON.parse(raw) : [];
+                    return Array.isArray(parsed) ? parsed : [];
+                } catch (e) {
+                    return [];
+                }
+            }
+
+            function saveCustomReviews(list) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+                } catch (e) {}
+            }
+
+            function createReviewCard(item) {
+                const card = document.createElement('div');
+                card.className = 'review-card is-custom-review';
+
+                const avatarSrc = item.avatar || 'img/olena.jpg';
+                const productLine = item.product
+                    ? `<div class="nz-review-product-tag">Виріб: ${escapeHtml(item.product)}</div>`
+                    : '';
+
+                card.innerHTML = `
+                    <img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(item.name)}" class="review-avatar" onerror="this.style.display='none'">
+                    <div class="review-content">
+                        <h3>${escapeHtml(item.name)}</h3>
+                        ${productLine}
+                        <div class="review-stars">${starsString(item.rating)}</div>
+                        <p>${escapeHtml(item.text)}</p>
+                    </div>
+                `;
+                return card;
+            }
+
+            function getScrollAmount() {
+                const card = grid ? grid.querySelector('.review-card') : null;
+                return card ? card.offsetWidth + 30 : 500;
+            }
+
+            function updateActiveDot(activeIdx) {
+                if (!dotsContainer) return;
+                const allDots = dotsContainer.querySelectorAll('.dot');
+                allDots.forEach((d, idx) => {
+                    d.classList.toggle('active', idx === activeIdx);
+                });
+            }
+
+            function rebuildDots() {
+                if (!dotsContainer || !grid) return;
+                const cardsCount = grid.querySelectorAll('.review-card').length;
+                dotsContainer.innerHTML = '';
+
+                for (let i = 0; i < cardsCount; i++) {
+                    const dot = document.createElement('span');
+                    dot.className = 'dot' + (i === 0 ? ' active' : '');
+                    dot.setAttribute('data-index', String(i));
+                    dot.addEventListener('click', () => {
+                        grid.scrollTo({ left: getScrollAmount() * i, behavior: 'smooth' });
+                        updateActiveDot(i);
+                    });
+                    dotsContainer.appendChild(dot);
+                }
+            }
+
+            function renderSavedReviews() {
+                if (!grid) return;
+                grid.querySelectorAll('.is-custom-review').forEach((el) => el.remove());
+                const saved = loadCustomReviews();
+                saved.forEach((item) => {
+                    grid.appendChild(createReviewCard(item));
+                });
+                rebuildDots();
+            }
+
+            async function sendReviewToTelegram(item) {
+                const msg = [
+                    '⭐ Новий відгук на сайті NZ Atelier!',
+                    `👤 Ім'я: ${item.name}`,
+                    item.product ? `🧶 Виріб: ${item.product}` : '',
+                    `✨ Оцінка: ${starsString(item.rating)} (${item.rating}/5)`,
+                    `💬 Відгук: ${item.text}`
+                ].filter(Boolean).join('\n');
+
+                await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: TG_CHAT_ID,
+                        text: msg
+                    })
+                }).catch(() => {});
+            }
+
+            if (nextBtn && grid) {
+                nextBtn.addEventListener('click', () => {
+                    grid.scrollBy({ left: getScrollAmount(), behavior: 'smooth' });
+                });
+            }
+
+            if (prevBtn && grid) {
+                prevBtn.addEventListener('click', () => {
+                    grid.scrollBy({ left: -getScrollAmount(), behavior: 'smooth' });
+                });
+            }
+
+            if (grid) {
+                grid.addEventListener('scroll', () => {
+                    const amount = getScrollAmount();
+                    const index = amount ? Math.round(grid.scrollLeft / amount) : 0;
+                    updateActiveDot(index);
+                });
+            }
+
+            if (toggleBtn && formWrap) {
+                toggleBtn.addEventListener('click', () => {
+                    const isHidden = formWrap.style.display === 'none' || !formWrap.style.display;
+                    formWrap.style.display = isHidden ? 'block' : 'none';
+                    if (statusMsg) statusMsg.style.display = 'none';
+                });
+            }
+
+            if (cancelBtn && formWrap && form) {
+                cancelBtn.addEventListener('click', () => {
+                    formWrap.style.display = 'none';
+                    form.reset();
+                    if (statusMsg) statusMsg.style.display = 'none';
+                });
+            }
+
+            if (form) {
+                form.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const nameVal = (document.getElementById('revName')?.value || '').trim();
+                    const productVal = (document.getElementById('revProduct')?.value || '').trim();
+                    const ratingVal = document.getElementById('revRating')?.value || '5';
+                    const textVal = (document.getElementById('revText')?.value || '').trim();
+
+                    if (!nameVal || !textVal) return;
+
+                    const newItem = {
+                        name: nameVal,
+                        product: productVal,
+                        rating: ratingVal,
+                        text: textVal
+                    };
+
+                    const list = loadCustomReviews();
+                    list.push(newItem);
+                    saveCustomReviews(list);
+                    renderSavedReviews();
+                    await sendReviewToTelegram(newItem);
+
+                    form.reset();
+                    if (statusMsg) {
+                        statusMsg.textContent = 'Дякуємо! Ваш відгук додано.';
+                        statusMsg.style.display = 'block';
+                    }
+
+                    setTimeout(() => {
+                        if (formWrap) formWrap.style.display = 'none';
+                        if (statusMsg) statusMsg.style.display = 'none';
+                    }, 1500);
+                });
+            }
+
+            renderSavedReviews();
+        })();
+    </script>
+
+    <!-- Подвал -->
+    <footer class="site-footer" style="background-color: #E8B9A1; padding: 18px 0 12px; margin-top: auto;">
+        <div class="container">
+            
+            <!-- Верхняя часть подвала -->
+            <div class="nz-footer-top">
                 
-            </a>
+                <!-- 1. Бренд -->
+                <div class="nz-footer-brand">
+                    <a href="index.html" style="font-family: 'Great Vibes', cursive; font-size: 30px; color: #3C2F28; text-decoration: none; line-height: 1;">NZ</a>
+                    <span style="font-size: 12px; color: #6B5B52; border-left: 1px solid rgba(60, 47, 40, 0.2); padding-left: 12px; max-width: 210px; line-height: 1.3;">
+                        Авторські в'язані сумки, рюкзаки та декор
+                    </span>
+                </div>
 
-            <a class="footer__mail" href="mailto:support@update.com" aria-label="Send email to support at update dot com">
-                support@update.com
-            </a>
+                <!-- 2. Ссылки на отдельные страницы -->
+                <nav class="nz-footer-nav">
+                    <a href="about.html" style="color: #4A3B32; text-decoration: none; font-size: 13px; font-weight: 500;">Про нас</a>
+                    <a href="delivery.html" style="color: #4A3B32; text-decoration: none; font-size: 13px; font-weight: 500;">Доставка та оплата</a>
+                </nav>
 
-            <a class="footer__phone" href="tel:+12136771024" aria-label="Call support at plus 1 213 677 10 24">
-                +1 (213) 677 10 24
-            </a>
+                <!-- 3. Блок контактов и соцсетей -->
+                <div class="nz-footer-contacts">
+                    <a href="tel:+380978295959" style="color: #3C2F28; text-decoration: none; font-size: 13px; font-weight: 600;">097 829 59 59</a>
+                    <span style="font-size: 11px; color: #6B5B52; margin-right: 4px;">(Пн-Пт 10-19)</span>
+                    
+                    <!-- Instagram -->
+                    <a href="https://instagram.com/zima5008" target="_blank" rel="noopener" aria-label="Instagram" style="width: 26px; height: 26px; border-radius: 50%; background-color: rgba(60, 47, 40, 0.08); display: inline-flex; align-items: center; justify-content: center; color: #3C2F28; text-decoration: none;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                    </a>
+                    
+                    <!-- Telegram -->
+                    <a href="https://t.me/nataliya_zyma" target="_blank" rel="noopener" aria-label="Telegram" style="width: 26px; height: 26px; border-radius: 50%; background-color: rgba(60, 47, 40, 0.08); display: inline-flex; align-items: center; justify-content: center; color: #3C2F28; text-decoration: none;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    </a>
+                    
+                    <!-- Зателефонувати -->
+                    <a href="tel:+380978295959" aria-label="Зателефонувати" title="Зателефонувати" style="width: 26px; height: 26px; border-radius: 50%; background-color: rgba(60, 47, 40, 0.08); display: inline-flex; align-items: center; justify-content: center; color: #3C2F28; text-decoration: none;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                    </a>
+                </div>
+
+            </div>
+
+            <!-- Тонкая линия копирайта -->
+            <div style="border-top: 1px solid rgba(60, 47, 40, 0.12); padding-top: 10px; text-align: center; font-size: 11px; color: #6B5B52;">
+                <p style="margin: 0;">&copy; 2026 NZ Atelier. Всі права захищені.</p>
+            </div>
+
         </div>
-
-        <div class="sitemep">
-            <h6 class="sitemep__title">
-                Courses
-            </h6>
-
-            <ul class="sitemep__list">
-                <li><a href="#">Animation</a></li>
-                <li><a href="#">Design</a></li>
-                <li><a href="#">Illustration</a></li>
-                <li><a href="#">Programming</a></li>
-                <li><a href="#">Photo & Film</a></li>
-                <li><a href="#">Marketing</a></li>
-            </ul>
-        </div>
-
-        <div class="sitemep">
-            <h6 class="sitemep__title">
-                Teachers
-            </h6>
-
-            <ul class="sitemep__list">
-                <li><a href="#">All Teachers</a></li>
-                <li><a href="#">Become a Teacher</a></li>
-            </ul>
-        </div>
-
-        <div class="sitemep">
-            <h6 class="sitemep__title">
-                Information
-            </h6>
-
-            <ul class="sitemep__list">
-                <li><a href="#">Blog</a></li>
-                <li><a href="#">About us</a></li>
-                <li><a href="#">FAQ</a></li>
-            </ul>
-        </div>
-
-        <div class="sitemep">
-            <h6 class="sitemep__title">
-                En
-            </h6>
-
-            <ul class="sitemep__list">
-                <li><a href="#">English</a></li>
-                <li><a href="#">French</a></li>
-                <li><a href="#">Russian</a></li>
-            </ul>
-        </div>
-
-    </div>
-
-    <div class="copyright">
-        <a href="#" aria-label="Read privacy policy">
-            Policy privacy
-        </a>
-
-        <p>
-            Copyright 2022. All rights reserved
-        </p>
-    </div>
-
     </footer>
-    </body>
+
+    <script src="js/shop.js"></script>
+</body>
 </html>

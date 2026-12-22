@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>В'язані сумки — NZ Atelier</title>
+    <link rel="stylesheet" href="style/all.css">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Montserrat', sans-serif; background-color: #FAF6F0; margin: 0; color: #3C2F28; display: flex; flex-direction: column; min-height: 100vh; }
+        .breadcrumbs { padding: 20px 0 10px; font-size: 13px; color: #8C6D53; }
+        .breadcrumbs a { color: #8C6D53; text-decoration: none; transition: color 0.2s; }
+        .breadcrumbs a:hover { color: #3C2F28; }
+        .breadcrumbs span { margin: 0 6px; opacity: 0.6; }
+        .category-header { padding: 10px 0 20px; text-align: center; }
+        .category-title { font-size: 32px; font-weight: 500; margin: 0 0 10px; }
+        .category-desc { font-size: 15px; color: #7A6B63; max-width: 650px; margin: 0 auto; line-height: 1.5; }
+
+        /* Стилі для кнопок фільтрації */
+        .filter-buttons { display: flex; justify-content: center; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
+        .filter-btn { background-color: #FFFFFF; border: 1px solid #E5DACE; color: #7A6B63; padding: 8px 18px; border-radius: 20px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; }
+        .filter-btn:hover, .filter-btn.active { background-color: #3C2F28; color: #FFFFFF; border-color: #3C2F28; }
+
+        /* Сітка товарів */
+        .products-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; padding-bottom: 60px; }
+        @media (min-width: 768px) { .products-grid { grid-template-columns: repeat(4, 1fr); gap: 24px; } }
+        .product-card { background-color: #FFFFFF; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 15px rgba(60, 47, 40, 0.04); display: flex; flex-direction: column; transition: transform 0.3s ease, box-shadow 0.3s ease; position: relative; }
+        .product-card.hide { display: none; }
+        .product-card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(60, 47, 40, 0.08); }
+        .product-image-wrap { width: 100%; aspect-ratio: 3 / 4; background-color: #F4E8E2; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #8C6D53; gap: 8px; position: relative; overflow: hidden; cursor: pointer; }
+        .product-image-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
+        .product-card:hover .product-image-wrap img { transform: scale(1.03); }
+        .stock-badge { position: absolute; top: 10px; left: 10px; background-color: #2E7D32; color: #FFFFFF; font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 20px; letter-spacing: 0.2px; z-index: 2; }
+        .stock-badge.out-of-stock { background-color: #C62828; }
+        .photo-counter { position: absolute; bottom: 10px; right: 10px; background-color: rgba(60, 47, 40, 0.72); color: #FFFFFF; font-size: 11px; padding: 3px 8px; border-radius: 12px; z-index: 2; }
+        .product-fav-btn { position: absolute; top: 10px; right: 10px; background-color: rgba(255, 255, 255, 0.85); border: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #3C2F28; cursor: pointer; z-index: 2; }
+
+        /* Стрілки на картці */
+        .gallery-arrow { position: absolute; top: 50%; transform: translateY(-50%); background-color: rgba(255, 255, 255, 0.88); border: none; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #3C2F28; font-size: 18px; cursor: pointer; z-index: 3; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14); opacity: 0; transition: opacity 0.2s ease, background-color 0.2s ease; }
+        .product-image-wrap:hover .gallery-arrow { opacity: 1; }
+        @media (max-width: 768px) { .gallery-arrow { opacity: 0.9; } }
+        .gallery-arrow:hover { background-color: #FFFFFF; }
+        .gallery-prev { left: 8px; }
+        .gallery-next { right: 8px; }
+
+        .product-info { padding: 16px; display: flex; flex-direction: column; flex-grow: 1; }
+        .product-category { font-size: 11px; color: #8C6D53; margin-bottom: 4px; text-transform: uppercase; }
+        .product-title { font-size: 15px; font-weight: 500; margin: 0 0 10px 0; color: #3C2F28; }
+        .product-specs { list-style: none; padding: 0; margin: 0 0 10px 0; font-size: 12px; color: #6B5B52; line-height: 1.55; }
+        .product-specs li span { font-weight: 500; color: #3C2F28; }
+        .product-custom-note { font-size: 11.5px; color: #7A6B63; background-color: #FAF6F0; padding: 8px 10px; border-radius: 8px; font-style: normal; margin: 0 0 12px 0; line-height: 1.4; }
+        .product-bottom { margin-top: auto; display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid rgba(60, 47, 40, 0.06); }
+        .product-price { font-size: 16px; font-weight: 600; }
+        .btn-add-cart { background-color: #3C2F28; color: #FFFFFF; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; transition: background-color 0.2s; }
+        .btn-add-cart:hover { background-color: #5A463B; }
+        .site-footer { margin-top: auto; }
+
+        /* Лайтбокс галереї */
+        .gallery-modal { display: none; position: fixed; inset: 0; background: rgba(28, 22, 19, 0.88); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+        .gallery-modal.active { display: flex; }
+        .gallery-modal-content { position: relative; max-width: 520px; width: 100%; text-align: center; }
+        .gallery-modal-img { max-height: 78vh; max-width: 100%; border-radius: 12px; object-fit: contain; background: #FAF6F0; }
+        .gallery-close { position: absolute; top: -38px; right: 0; background: none; border: none; color: #FFFFFF; font-size: 28px; cursor: pointer; }
+        .modal-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255, 255, 255, 0.9); border: none; width: 38px; height: 38px; border-radius: 50%; font-size: 18px; color: #3C2F28; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .modal-prev { left: 10px; }
+        .modal-next { right: 10px; }
+        .gallery-caption { color: #FAF6F0; font-size: 13px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="container header-container">
+            <div class="header-logo">
+                <a href="index.html" style="font-family: 'Great Vibes', cursive; font-size: 38px; color: #3C2F28; text-decoration: none;">NZ</a>
+            </div>
+            <div class="header-actions">
+                <a href="search.html" class="action-btn" aria-label="Пошук"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></a>
+                <a href="profile.html" class="action-btn" aria-label="Профіль"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></a>
+                <a href="favorites.html" class="action-btn" aria-label="Обране"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg><span class="badge">0</span></a>
+                <a href="cart.html" class="action-btn" aria-label="Кошик"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg><span class="badge">0</span></a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <nav class="breadcrumbs">
+            <a href="index.html">Головна</a>
+            <span>/</span>
+            <a href="bags.html">Сумки та рюкзаки</a>
+            <span>/</span>
+            <strong>В'язані сумки</strong>
+        </nav>
+
+        <div class="category-header">
+            <h1 class="category-title">В'язані сумки</h1>
+            <p class="category-desc">Авторські в'язані сумки ручної роботи для будь-якого образу. Кожну модель можна замовити з повтором у будь-якому кольорі та з іншою фурнітурою.</p>
+        </div>
+
+        <!-- Кнопки фільтрів -->
+        <div class="filter-buttons">
+            <button class="filter-btn active" data-filter="all">Всі моделі</button>
+            <button class="filter-btn" data-filter="classic">В'язані сумки</button>
+            <button class="filter-btn" data-filter="round">Круглі сумки</button>
+        </div>
+
+        <!-- Вітрина товарів -->
+        <div class="products-grid">
+            
+           <!-- Класична 1: Чорна вертикальна (Noir Vertical) -->
+            <div class="product-card" data-category="classic" data-photos='["img/bag-noir-vertical-1.jpg", "img/bag-noir-vertical-2.jpg", "img/bag-noir-vertical-3.jpg", "img/bag-noir-vertical-4.jpg", "img/bag-noir-vertical-5.jpg", "img/bag-noir-vertical-6.jpg", "img/bag-noir-vertical-7.jpg"]' data-index="0">
+                <div class="product-image-wrap" onclick="openGallery(this)">
+                    <span class="stock-badge">В наявності</span>
+                    <img src="img/bag-noir-vertical-1.jpg" alt="Сумка Noir Vertical">
+                    <button class="gallery-arrow gallery-prev" onclick="event.stopPropagation(); changePhoto(this, -1)" aria-label="Попереднє фото">&#8249;</button>
+                    <button class="gallery-arrow gallery-next" onclick="event.stopPropagation(); changePhoto(this, 1)" aria-label="Наступне фото">&#8250;</button>
+                    <span class="photo-counter">1 / 7</span>
+                    <button class="product-fav-btn" onclick="event.stopPropagation()" aria-label="В обране"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">Класична • Чорна</span>
+                    <h3 class="product-title">Сумка "Noir Vertical"</h3>
+                    <ul class="product-specs">
+                        <li><span>Пряжа:</span> поліефірний шнур</li>
+                        <li><span>Фурнітура:</span> золото</li>
+                        <li><span>Дно:</span> овальне</li>
+                        <li><span>Довжина ручки:</span> 110 см</li>
+                        <li><span>Розмір (Ш×В×Г):</span> 18 × 22 × 6 см</li>
+                    </ul>
+                    <p class="product-custom-note">Можливий повтор у будь-якому кольорі та з будь-якою фурнітурою.</p>
+                    <div class="product-bottom"><span class="product-price">980 ₴</span><button class="btn-add-cart">У кошик</button></div>
+                </div>
+            </div>
+
+            <!-- Класична 2: Чорна з китицею (Black Tassel) -->
+            <div class="product-card" data-category="classic" data-photos='["img/bag-black-tassel-1.jpg", "img/bag-black-tassel-2.jpg", "img/bag-black-tassel-3.jpg", "img/bag-black-tassel-4.jpg", "img/bag-black-tassel-5.jpg", "img/bag-black-tassel-6.jpg", "img/bag-black-tassel-7.jpg"]' data-index="0">
+                <div class="product-image-wrap" onclick="openGallery(this)">
+                    <span class="stock-badge">В наявності</span>
+                    <img src="img/bag-black-tassel-1.jpg" alt="Сумка Black Tassel">
+                    <button class="gallery-arrow gallery-prev" onclick="event.stopPropagation(); changePhoto(this, -1)" aria-label="Попереднє фото">&#8249;</button>
+                    <button class="gallery-arrow gallery-next" onclick="event.stopPropagation(); changePhoto(this, 1)" aria-label="Наступне фото">&#8250;</button>
+                    <span class="photo-counter">1 / 7</span>
+                    <button class="product-fav-btn" onclick="event.stopPropagation()" aria-label="В обране"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">Класична • Чорна</span>
+                    <h3 class="product-title">Сумка "Black Tassel"</h3>
+                    <ul class="product-specs">
+                        <li><span>Пряжа:</span> поліефірний шнур</li>
+                        <li><span>Фурнітура:</span> золото</li>
+                        <li><span>Дно:</span> овальне</li>
+                        <li><span>Довжина ручки:</span> 120 см + маленькі ручки 28 см</li>
+                        <li><span>Особливості:</span> всередині кишеня на блискавці</li>
+                        <li><span>Розмір (Ш×В×Г):</span> 22 × 22 × 10 см</li>
+                    </ul>
+                    <p class="product-custom-note">Можливий повтор у будь-якому кольорі та з будь-якою фурнітурою.</p>
+                    <div class="product-bottom"><span class="product-price">1 210 ₴</span><button class="btn-add-cart">У кошик</button></div>
+                </div>
+            </div>
+
+            <!-- Класична 3: Чорна прямокутна (Obsidian Frame) -->
+            <div class="product-card" data-category="classic" data-photos='["img/bag-obsidian-frame-1.jpg", "img/bag-obsidian-frame-2.jpg", "img/bag-obsidian-frame-3.jpg", "img/bag-obsidian-frame-4.jpg", "img/bag-obsidian-frame-5.jpg", "img/bag-obsidian-frame-6.jpg", "img/bag-obsidian-frame-7.jpg"]' data-index="0">
+                <div class="product-image-wrap" onclick="openGallery(this)">
+                    <span class="stock-badge">В наявності</span>
+                    <img src="img/bag-obsidian-frame-1.jpg" alt="Сумка Obsidian Frame">
+                    <button class="gallery-arrow gallery-prev" onclick="event.stopPropagation(); changePhoto(this, -1)" aria-label="Попереднє фото">&#8249;</button>
+                    <button class="gallery-arrow gallery-next" onclick="event.stopPropagation(); changePhoto(this, 1)" aria-label="Наступне фото">&#8250;</button>
+                    <span class="photo-counter">1 / 7</span>
+                    <button class="product-fav-btn" onclick="event.stopPropagation()" aria-label="В обране"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">Класична • Чорна</span>
+                    <h3 class="product-title">Сумка "Obsidian Frame"</h3>
+                    <ul class="product-specs">
+                        <li><span>Пряжа:</span> трикотаж, поліефірний шнур</li>
+                        <li><span>Фурнітура:</span> золото</li>
+                        <li><span>Боковини:</span> екошкіра</li>
+                        <li><span>Довжина ручки:</span> 120 см + маленька ручка</li>
+                        <li><span>Особливості:</span> всередині кишеня на блискавці</li>
+                        <li><span>Розмір (Ш×В×Г):</span> 23 × 16 × 8 см</li>
+                    </ul>
+                    <p class="product-custom-note">Можливий повтор у будь-якому кольорі та з будь-якою фурнітурою.</p>
+                    <div class="product-bottom"><span class="product-price">1 800 ₴</span><button class="btn-add-cart">У кошик</button></div>
+                </div>
+            </div>
+
+            <!-- Класична 4: М'ятна трапеція (Mint Trapezoid) -->
+            <div class="product-card" data-category="classic" data-photos='["img/bag-mint-trapezoid-1.jpg", "img/bag-mint-trapezoid-2.jpg", "img/bag-mint-trapezoid-3.jpg", "img/bag-mint-trapezoid-4.jpg", "img/bag-mint-trapezoid-5.jpg", "img/bag-mint-trapezoid-6.jpg", "img/bag-mint-trapezoid-7.jpg"]' data-index="0">
+                <div class="product-image-wrap" onclick="openGallery(this)">
+                    <span class="stock-badge">В наявності</span>
+                    <img src="img/bag-mint-trapezoid-1.jpg" alt="Сумка Mint Trapezoid">
+                    <button class="gallery-arrow gallery-prev" onclick="event.stopPropagation(); changePhoto(this, -1)" aria-label="Попереднє фото">&#8249;</button>
+                    <button class="gallery-arrow gallery-next" onclick="event.stopPropagation(); changePhoto(this, 1)" aria-label="Наступне фото">&#8250;</button>
+                    <span class="photo-counter">1 / 7</span>
+                    <button class="product-fav-btn" onclick="event.stopPropagation()" aria-label="В обране"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">Класична • М'ятна</span>
+                    <h3 class="product-title">Сумка "Mint Trapezoid"</h3>
+                    <ul class="product-specs">
+                        <li><span>Пряжа:</span> трикотаж</li>
+                        <li><span>Фурнітура:</span> золото</li>
+                        <li><span>Дно:</span> овальне</li>
+                        <li><span>Довжина ручки:</span> 60 см</li>
+                        <li><span>Розмір (Ш×В×Г):</span> 36 × 24 × 11 см</li>
+                    </ul>
+                    <p class="product-custom-note">Можливий повтор у будь-якому кольорі та з будь-якою фурнітурою.</p>
+                    <div class="product-bottom"><span class="product-price">1 820 ₴</span><button class="btn-add-cart">У кошик</button></div>
+                </div>
+            </div>
+
+            <!-- Класична 5: Бежева сумка-мішок (Sand Pouch) -->
+            <div class="product-card" data-category="classic" data-photos='["img/bag-sand-pouch-1.jpg", "img/bag-sand-pouch-2.jpg", "img/bag-sand-pouch-3.jpg", "img/bag-sand-pouch-4.jpg", "img/bag-sand-pouch-5.jpg", "img/bag-sand-pouch-6.jpg", "img/bag-sand-pouch-7.jpg"]' data-index="0">
+                <div class="product-image-wrap" onclick="openGallery(this)">
+                    <span class="stock-badge">В наявності</span>
+                    <img src="img/bag-sand-pouch-1.jpg" alt="Сумка Sand Pouch">
+                    <button class="gallery-arrow gallery-prev" onclick="event.stopPropagation(); changePhoto(this, -1)" aria-label="Попереднє фото">&#8249;</button>
+                    <button class="gallery-arrow gallery-next" onclick="event.stopPropagation(); changePhoto(this, 1)" aria-label="Наступне фото">&#8250;</button>
+                    <span class="photo-counter">1 / 7</span>
+                    <button class="product-fav-btn" onclick="event.stopPropagation()" aria-label="В обране"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">Класична • Бежева</span>
+                    <h3 class="product-title">Сумка "Sand Pouch"</h3>
+                    <ul class="product-specs">
+                        <li><span>Пряжа:</span> трикотаж</li>
+                        <li><span>Фурнітура:</span> чорна</li>
+                        <li><span>Дно:</span> овальне</li>
+                        <li><span>Довжина ручки:</span> 120 см</li>
+                        <li><span>Особливості:</span> всередині кишеня на блискавці</li>
+                        <li><span>Розмір (Ш×В×Г):</span> 22 × 23 × 10 см</li>
+                    </ul>
+                    <p class="product-custom-note">Можливий повтор у будь-якому кольорі та з будь-якою фурнітурою.</p>
+                    <div class="product-bottom"><span class="product-price">1 870 ₴</span><button class="btn-add-cart">У кошик</button></div>
+                </div>
+            </div>
+
+            <!-- Кругла 1: Бежева плюшева -->
+            <div class="product-card" data-category="round" data-photos='["img/round-1-1.jpg", "img/round-1-2.jpg", "img/round-1-3.jpg", "img/round-1-4.jpg", "img/round-1-5.jpg", "img/round-1-6.jpg", "img/round-1-7.jpg"]' data-index="0">
+                <div class="product-image-wrap" onclick="openGallery(this)">
+                    <span class="stock-badge">В наявності</span>
+                    <img src="img/round-1-1.jpg" alt="Кругла сумка Бежева плюшева">
+                    <button class="gallery-arrow gallery-prev" onclick="event.stopPropagation(); changePhoto(this, -1)" aria-label="Попереднє фото">&#8249;</button>
+                    <button class="gallery-arrow gallery-next" onclick="event.stopPropagation(); changePhoto(this, 1)" aria-label="Наступне фото">&#8250;</button>
+                    <span class="photo-counter">1 / 7</span>
+                    <button class="product-fav-btn" onclick="event.stopPropagation()" aria-label="В обране"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">Кругла • Бежева</span>
+                    <h3 class="product-title">Сумка кругла "Soft Cream"</h3>
+                    <ul class="product-specs">
+                        <li><span>Пряжа:</span> плюшева (на канві)</li>
+                        <li><span>Фурнітура:</span> бронза</li>
+                        <li><span>Довжина ручки:</span> 120 см</li>
+                        <li><span>Розмір (Ш×В×Г):</span> 18 × 18 × 6 см</li>
+                    </ul>
+                    <p class="product-custom-note">Можливий повтор у будь-якому кольорі та з будь-якою фурнітурою.</p>
+                    <div class="product-bottom"><span class="product-price">1 000 ₴</span><button class="btn-add-cart">У кошик</button></div>
+                </div>
+            </div>
+
+            <!-- Кругла 2: Чорна з трояндою -->
+            <div class="product-card" data-category="round" data-photos='["img/round-2-1.jpg", "img/round-2-2.jpg", "img/round-2-3.jpg", "img/round-2-4.jpg", "img/round-2-5.jpg", "img/round-2-6.jpg", "img/round-2-7.jpg"]' data-index="0">
+                <div class="product-image-wrap" onclick="openGallery(this)">
+                    <span class="stock-badge">В наявності</span>
+                    <img src="img/round-2-1.jpg" alt="Кругла сумка Чорна з трояндою">
+                    <button class="gallery-arrow gallery-prev" onclick="event.stopPropagation(); changePhoto(this, -1)" aria-label="Попереднє фото">&#8249;</button>
+                    <button class="gallery-arrow gallery-next" onclick="event.stopPropagation(); changePhoto(this, 1)" aria-label="Наступне фото">&#8250;</button>
+                    <span class="photo-counter">1 / 7</span>
+                    <button class="product-fav-btn" onclick="event.stopPropagation()" aria-label="В обране"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">Кругла • Чорна</span>
+                    <h3 class="product-title">Сумка кругла "Black Rose"</h3>
+                    <ul class="product-specs">
+                        <li><span>Пряжа:</span> поліефірний шнур</li>
+                        <li><span>Фурнітура:</span> срібло</li>
+                        <li><span>Довжина ручки:</span> 120 см + маленька перлинна ручка</li>
+                        <li><span>Розмір (Ш×В×Г):</span> 23 × 23 × 7 см</li>
+                    </ul>
+                    <p class="product-custom-note">Можливий повтор у будь-якому кольорі та з будь-якою фурнітурою.</p>
+                    <div class="product-bottom"><span class="product-price">1 270 ₴</span><button class="btn-add-cart">У кошик</button></div>
+                </div>
+            </div>
+
+            <!-- Кругла 3: Смарагдова -->
+            <div class="product-card" data-category="round" data-photos='["img/round-3-1.jpg", "img/round-3-2.jpg", "img/round-3-3.jpg", "img/round-3-4.jpg", "img/round-3-5.jpg", "img/round-3-6.jpg"]' data-index="0">
+                <div class="product-image-wrap" onclick="openGallery(this)">
+                    <span class="stock-badge">В наявності</span>
+                    <img src="img/round-3-1.jpg" alt="Кругла сумка Смарагдова">
+                    <button class="gallery-arrow gallery-prev" onclick="event.stopPropagation(); changePhoto(this, -1)" aria-label="Попереднє фото">&#8249;</button>
+                    <button class="gallery-arrow gallery-next" onclick="event.stopPropagation(); changePhoto(this, 1)" aria-label="Наступне фото">&#8250;</button>
+                    <span class="photo-counter">1 / 6</span>
+                    <button class="product-fav-btn" onclick="event.stopPropagation()" aria-label="В обране"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">Кругла • Смарагдова</span>
+                    <h3 class="product-title">Сумка кругла "Emerald Bloom"</h3>
+                    <ul class="product-specs">
+                        <li><span>Пряжа:</span> поліефірний шнур</li>
+                        <li><span>Фурнітура:</span> чорна</li>
+                        <li><span>Довжина ручки:</span> 120 см</li>
+                        <li><span>Розмір (Ш×В×Г):</span> 20 × 20 × 7 см</li>
+                    </ul>
+                    <p class="product-custom-note">Можливий повтор у будь-якому кольорі та з будь-якою фурнітурою.</p>
+                    <div class="product-bottom"><span class="product-price">1 160 ₴</span><button class="btn-add-cart">У кошик</button></div>
+                </div>
+            </div>
+
+            <!-- Кругла 4: Кавова -->
+            <div class="product-card" data-category="round" data-photos='["img/round-4-1.jpg", "img/round-4-2.jpg", "img/round-4-3.jpg", "img/round-4-4.jpg", "img/round-4-5.jpg", "img/round-4-6.jpg", "img/round-4-7.jpg"]' data-index="0">
+                <div class="product-image-wrap" onclick="openGallery(this)">
+                    <span class="stock-badge">В наявності</span>
+                    <img src="img/round-4-1.jpg" alt="Кругла сумка Кавова">
+                    <button class="gallery-arrow gallery-prev" onclick="event.stopPropagation(); changePhoto(this, -1)" aria-label="Попереднє фото">&#8249;</button>
+                    <button class="gallery-arrow gallery-next" onclick="event.stopPropagation(); changePhoto(this, 1)" aria-label="Наступне фото">&#8250;</button>
+                    <span class="photo-counter">1 / 7</span>
+                    <button class="product-fav-btn" onclick="event.stopPropagation()" aria-label="В обране"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.72-8.72 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></button>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">Кругла • Кавова</span>
+                    <h3 class="product-title">Сумка кругла "Coffee Cat"</h3>
+                    <ul class="product-specs">
+                        <li><span>Пряжа:</span> поліефірний шнур</li>
+                        <li><span>Фурнітура:</span> золото</li>
+                        <li><span>Довжина ручки:</span> 100 см + маленька в'язана ручка</li>
+                        <li><span>Особливості:</span> всередині кишеня на блискавці</li>
+                        <li><span>Розмір (Ш×В×Г):</span> 26 × 26 × 7 см</li>
+                    </ul>
+                    <p class="product-custom-note">Можливий повтор у будь-якому кольорі та з будь-якою фурнітурою.</p>
+                    <div class="product-bottom"><span class="product-price">1 450 ₴</span><button class="btn-add-cart">У кошик</button></div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Модальне вікно перегляду фото -->
+    <div class="gallery-modal" id="galleryModal" onclick="closeGallery(event)">
+        <div class="gallery-modal-content" onclick="event.stopPropagation()">
+            <button class="gallery-close" onclick="closeGallery()" aria-label="Закрити">&times;</button>
+            <button class="modal-nav modal-prev" onclick="changeSlide(-1)" aria-label="Попереднє фото">&#8249;</button>
+            <img class="gallery-modal-img" id="galleryImg" src="" alt="Фото товару">
+            <button class="modal-nav modal-next" onclick="changeSlide(1)" aria-label="Наступне фото">&#8250;</button>
+            <div class="gallery-caption" id="galleryCaption"></div>
+        </div>
+    </div>
+
+    <footer class="site-footer" style="background-color: #E8B9A1; padding: 18px 0 12px; margin-top: auto;">
+        <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-bottom: 12px; flex-wrap: wrap;">
+                
+                <!-- 1. Бренд -->
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <a href="index.html" style="font-family: 'Great Vibes', cursive; font-size: 30px; color: #3C2F28; text-decoration: none; line-height: 1;">NZ</a>
+                    <span style="font-size: 12px; color: #6B5B52; border-left: 1px solid rgba(60, 47, 40, 0.2); padding-left: 12px; max-width: 210px; line-height: 1.3;">
+                        Авторські в'язані сумки, рюкзаки та декор
+                    </span>
+                </div>
+
+                <!-- 2. Ссылки -->
+                <nav style="display: flex; gap: 20px;">
+                    <a href="about.html" style="color: #4A3B32; text-decoration: none; font-size: 13px; font-weight: 500;">Про нас</a>
+                    <a href="delivery.html" style="color: #4A3B32; text-decoration: none; font-size: 13px; font-weight: 500;">Доставка та оплата</a>
+                </nav>
+
+                <!-- 3. Блок контактов и соцсетей -->
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <a href="tel:+380978295959" style="color: #3C2F28; text-decoration: none; font-size: 13px; font-weight: 600;">097 829 59 59</a>
+                    <span style="font-size: 11px; color: #6B5B52; margin-right: 4px;">(Пн-Пт 10-19)</span>
+                    
+                    <!-- Instagram -->
+                    <a href="https://instagram.com/zima5008" target="_blank" rel="noopener" aria-label="Instagram" style="width: 26px; height: 26px; border-radius: 50%; background-color: rgba(60, 47, 40, 0.08); display: inline-flex; align-items: center; justify-content: center; color: #3C2F28; text-decoration: none;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                    </a>
+                    
+                    <!-- Telegram -->
+                    <a href="https://t.me/nataliya_zyma" target="_blank" rel="noopener" aria-label="Telegram" style="width: 26px; height: 26px; border-radius: 50%; background-color: rgba(60, 47, 40, 0.08); display: inline-flex; align-items: center; justify-content: center; color: #3C2F28; text-decoration: none;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    </a>
+                    
+                    <!-- Viber -->
+                    <a href="viber://chat?number=%2B380978295959" target="_blank" rel="noopener" aria-label="Viber" style="width: 26px; height: 26px; border-radius: 50%; background-color: rgba(60, 47, 40, 0.08); display: inline-flex; align-items: center; justify-content: center; color: #3C2F28; text-decoration: none;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                    </a>
+                </div>
+
+            </div>
+
+            <div style="border-top: 1px solid rgba(60, 47, 40, 0.12); padding-top: 10px; text-align: center; font-size: 11px; color: #6B5B52;">
+                <p style="margin: 0;">&copy; 2026 NZ Atelier. Всі права захищені.</p>
+            </div>
+
+        </div>
+    </footer>
+
+    <!-- Скрипт фільтрації та галереї -->
+    <script>
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const productCards = document.querySelectorAll('.product-card');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const filter = btn.getAttribute('data-filter');
+
+                productCards.forEach(card => {
+                    if (filter === 'all' || card.getAttribute('data-category') === filter) {
+                        card.classList.remove('hide');
+                    } else {
+                        card.classList.add('hide');
+                    }
+                });
+            });
+        });
+
+        let currentImages = [];
+        let currentIndex = 0;
+        let currentTitle = '';
+
+        function changePhoto(btn, step) {
+            const card = btn.closest('.product-card');
+            const images = JSON.parse(card.dataset.photos);
+            let idx = parseInt(card.dataset.index || '0', 10);
+            idx = (idx + step + images.length) % images.length;
+            card.dataset.index = idx;
+            card.querySelector('img').src = images[idx];
+            const counter = card.querySelector('.photo-counter');
+            if (counter) counter.textContent = `${idx + 1} / ${images.length}`;
+        }
+
+        function openGallery(el) {
+            const card = el.closest('.product-card');
+            currentImages = JSON.parse(card.dataset.photos);
+            currentTitle = card.querySelector('.product-title').textContent;
+            currentIndex = parseInt(card.dataset.index || '0', 10);
+            updateGallery();
+            document.getElementById('galleryModal').classList.add('active');
+        }
+
+        function closeGallery() {
+            document.getElementById('galleryModal').classList.remove('active');
+        }
+
+        function changeSlide(step) {
+            currentIndex = (currentIndex + step + currentImages.length) % currentImages.length;
+            updateGallery();
+        }
+
+        function updateGallery() {
+            document.getElementById('galleryImg').src = currentImages[currentIndex];
+            document.getElementById('galleryCaption').textContent = `${currentTitle} — фото ${currentIndex + 1} з ${currentImages.length}`;
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (!document.getElementById('galleryModal').classList.contains('active')) return;
+            if (e.key === 'Escape') closeGallery();
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+            if (e.key === 'ArrowRight') changeSlide(1);
+        });
+    </script>
+
+</body>
+</html>
