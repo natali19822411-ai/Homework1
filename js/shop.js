@@ -152,6 +152,12 @@
     }
 
     function bindCatalogEvents() {
+        document.querySelectorAll('.product-fav-btn, .btn-add-cart').forEach((btn) => {
+            if (btn.tagName === 'BUTTON' && !btn.getAttribute('type')) {
+                btn.setAttribute('type', 'button');
+            }
+        });
+
         document.addEventListener('click', function (e) {
             const favBtn = e.target.closest('.product-fav-btn');
             if (favBtn) {
@@ -159,6 +165,7 @@
                 if (card) {
                     e.preventDefault();
                     e.stopPropagation();
+                    e.stopImmediatePropagation();
                     toggleFavorite(extractProductData(card));
                 }
                 return;
@@ -170,6 +177,7 @@
                 if (card) {
                     e.preventDefault();
                     e.stopPropagation();
+                    e.stopImmediatePropagation();
                     const product = extractProductData(card);
                     addToCart(product);
 
@@ -182,7 +190,7 @@
                     }, 900);
                 }
             }
-        });
+        }, true);
     }
 
     function ensureShopStyles() {
