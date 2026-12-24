@@ -3,7 +3,7 @@
     const CART_KEY = 'nz_atelier_cart_v1';
 
     // Настройки Telegram-бота для получения заказов
-    const TG_BOT_TOKEN = '9142212670:AAE51QuwiRVaR7k7VpA_s7bukt4_C5hIyXo';
+    const TG_BOT_TOKEN = '9142212670:AAFcPeR8ZuiwHXLhcbudohmF2YzW2jD5FE8';
     const TG_CHAT_ID = '899788236';
 
     function loadList(key) {
