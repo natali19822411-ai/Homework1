@@ -6,7 +6,7 @@
     <title>Особистий кабінет — NZ Atelier</title>
     <link rel="stylesheet" href="style/all.css">
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
-    
+
     <style>
         body {
             font-family: 'Montserrat', sans-serif;
@@ -118,17 +118,76 @@
             background-color: #5A473D;
         }
 
+        .btn-secondary {
+            background-color: #FAF6F0;
+            color: #3C2F28;
+            border: 1px solid #E8D8D0;
+            padding: 11px;
+            border-radius: 10px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+        }
+
         .auth-switch {
             margin-top: 20px;
             font-size: 13px;
             color: #7A6B63;
         }
 
-        .auth-switch a {
+        .auth-switch button {
+            background: none;
+            border: none;
+            padding: 0;
             color: #3C2F28;
             font-weight: 600;
-            text-decoration: none;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13px;
+            cursor: pointer;
             margin-left: 4px;
+            text-decoration: underline;
+        }
+
+        .form-message {
+            margin-top: 14px;
+            font-size: 13px;
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: none;
+        }
+
+        .form-message.error {
+            display: block;
+            background-color: #FDECEA;
+            color: #9B2C2C;
+        }
+
+        .form-message.success {
+            display: block;
+            background-color: #EDF7ED;
+            color: #276749;
+        }
+
+        .account-box {
+            display: none;
+            text-align: left;
+            background-color: #FAF6F0;
+            border: 1px solid #E8D8D0;
+            border-radius: 12px;
+            padding: 18px;
+            font-size: 14px;
+            color: #3C2F28;
+        }
+
+        .account-box p {
+            margin: 0 0 8px 0;
+        }
+
+        .account-box p:last-of-type {
+            margin-bottom: 0;
         }
 
         .site-footer {
@@ -166,10 +225,15 @@
     <!-- Главный контент -->
     <main class="page-content container">
         <div class="profile-card">
-            <h1 class="page-title">Вхід у кабінет</h1>
-            <p class="page-description">Авторизуйтесь для відстеження замовлень</p>
+            <h1 class="page-title" id="authTitle">Вхід у кабінет</h1>
+            <p class="page-description" id="authDescription">Авторизуйтесь для відстеження замовлень</p>
 
-            <form class="auth-form" action="#" method="POST">
+            <form class="auth-form" id="authForm" novalidate>
+                <div class="form-group" id="nameGroup" style="display: none;">
+                    <label for="name">Ім'я</label>
+                    <input type="text" id="name" class="form-input" placeholder="Ваше ім'я">
+                </div>
+
                 <div class="form-group">
                     <label for="email">Email</label>
                     <input type="email" id="email" class="form-input" placeholder="your@email.com" required>
@@ -180,18 +244,27 @@
                     <input type="password" id="password" class="form-input" placeholder="••••••••" required>
                 </div>
 
-                <div class="form-options">
+                <div class="form-options" id="loginOptions">
                     <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
-                        <input type="checkbox" style="accent-color: #3C2F28;"> Запам'ятати мене
+                        <input type="checkbox" id="rememberMe" style="accent-color: #3C2F28;"> Запам'ятати мене
                     </label>
-                    <a href="#">Забули пароль?</a>
+                    <a href="#" id="forgotPasswordLink">Забули пароль?</a>
                 </div>
 
-                <button type="submit" class="btn-submit">Увійти</button>
+                <button type="submit" class="btn-submit" id="submitBtn">Увійти</button>
             </form>
 
-            <div class="auth-switch">
-                Немає акаунту? <a href="#">Зареєструватися</a>
+            <div class="account-box" id="accountBox">
+                <p><strong>Ім'я:</strong> <span id="accountName">—</span></p>
+                <p><strong>Email:</strong> <span id="accountEmail">—</span></p>
+                <button type="button" class="btn-secondary" id="logoutBtn">Вийти з акаунту</button>
+            </div>
+
+            <div class="form-message" id="formMessage"></div>
+
+            <div class="auth-switch" id="authSwitch">
+                <span id="switchText">Немає акаунту?</span>
+                <button type="button" id="switchModeBtn">Зареєструватися</button>
             </div>
         </div>
     </main>
@@ -199,10 +272,7 @@
     <!-- Подвал -->
     <footer class="site-footer" style="background-color: #E8B9A1; padding: 18px 0 12px; margin-top: auto;">
         <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
-            
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-bottom: 12px; flex-wrap: wrap;">
-                
-                <!-- 1. Бренд -->
                 <div style="display: flex; align-items: center; gap: 12px;">
                     <a href="index.html" style="font-family: 'Great Vibes', cursive; font-size: 30px; color: #3C2F28; text-decoration: none; line-height: 1;">NZ</a>
                     <span style="font-size: 12px; color: #6B5B52; border-left: 1px solid rgba(60, 47, 40, 0.2); padding-left: 12px; max-width: 210px; line-height: 1.3;">
@@ -210,41 +280,211 @@
                     </span>
                 </div>
 
-                <!-- 2. Ссылки -->
                 <nav style="display: flex; gap: 20px;">
                     <a href="about.html" style="color: #4A3B32; text-decoration: none; font-size: 13px; font-weight: 500;">Про нас</a>
                     <a href="delivery.html" style="color: #4A3B32; text-decoration: none; font-size: 13px; font-weight: 500;">Доставка та оплата</a>
                 </nav>
 
-                <!-- 3. Блок контактов и соцсетей -->
                 <div style="display: flex; align-items: center; gap: 10px;">
                     <a href="tel:+380978295959" style="color: #3C2F28; text-decoration: none; font-size: 13px; font-weight: 600;">097 829 59 59</a>
                     <span style="font-size: 11px; color: #6B5B52; margin-right: 4px;">(Пн-Пт 10-19)</span>
-                    
-                    <!-- Instagram -->
+
                     <a href="https://instagram.com/zima5008" target="_blank" rel="noopener" aria-label="Instagram" style="width: 26px; height: 26px; border-radius: 50%; background-color: rgba(60, 47, 40, 0.08); display: inline-flex; align-items: center; justify-content: center; color: #3C2F28; text-decoration: none;">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
                     </a>
-                    
-                    <!-- Telegram -->
+
                     <a href="https://t.me/nataliya_zyma" target="_blank" rel="noopener" aria-label="Telegram" style="width: 26px; height: 26px; border-radius: 50%; background-color: rgba(60, 47, 40, 0.08); display: inline-flex; align-items: center; justify-content: center; color: #3C2F28; text-decoration: none;">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
                     </a>
-                    
-                    <!-- Viber -->
+
                     <a href="viber://chat?number=%2B380978295959" target="_blank" rel="noopener" aria-label="Viber" style="width: 26px; height: 26px; border-radius: 50%; background-color: rgba(60, 47, 40, 0.08); display: inline-flex; align-items: center; justify-content: center; color: #3C2F28; text-decoration: none;">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
                     </a>
                 </div>
-
             </div>
 
             <div style="border-top: 1px solid rgba(60, 47, 40, 0.12); padding-top: 10px; text-align: center; font-size: 11px; color: #6B5B52;">
                 <p style="margin: 0;">&copy; 2026 NZ Atelier. Всі права захищені.</p>
             </div>
-
         </div>
     </footer>
 
+    <script src="js/shop.js"></script>
+    <script>
+        (function () {
+            const USERS_KEY = 'nz_atelier_users_v1';
+            const SESSION_KEY = 'nz_atelier_session_v1';
+
+            let isRegisterMode = false;
+
+            const authTitle = document.getElementById('authTitle');
+            const authDescription = document.getElementById('authDescription');
+            const authForm = document.getElementById('authForm');
+            const nameGroup = document.getElementById('nameGroup');
+            const nameInput = document.getElementById('name');
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            const loginOptions = document.getElementById('loginOptions');
+            const rememberMeInput = document.getElementById('rememberMe');
+            const submitBtn = document.getElementById('submitBtn');
+            const authSwitch = document.getElementById('authSwitch');
+            const switchText = document.getElementById('switchText');
+            const switchModeBtn = document.getElementById('switchModeBtn');
+            const formMessage = document.getElementById('formMessage');
+            const accountBox = document.getElementById('accountBox');
+            const accountName = document.getElementById('accountName');
+            const accountEmail = document.getElementById('accountEmail');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+
+            function getUsers() {
+                try {
+                    return JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+                } catch (_) {
+                    return [];
+                }
+            }
+
+            function saveUsers(users) {
+                localStorage.setItem(USERS_KEY, JSON.stringify(users));
+            }
+
+            function showMessage(text, type) {
+                formMessage.textContent = text;
+                formMessage.className = 'form-message ' + type;
+            }
+
+            function clearMessage() {
+                formMessage.textContent = '';
+                formMessage.className = 'form-message';
+            }
+
+            function renderSession() {
+                let session = null;
+                try {
+                    session = JSON.parse(localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY) || 'null');
+                } catch (_) {
+                    session = null;
+                }
+
+                if (session && session.email) {
+                    authTitle.textContent = 'Особистий кабінет';
+                    authDescription.textContent = 'Ви увійшли у свій акаунт NZ Atelier';
+                    authForm.style.display = 'none';
+                    authSwitch.style.display = 'none';
+                    accountBox.style.display = 'block';
+                    accountName.textContent = session.name || 'Клієнт';
+                    accountEmail.textContent = session.email;
+                } else {
+                    accountBox.style.display = 'none';
+                    authForm.style.display = 'flex';
+                    authSwitch.style.display = 'block';
+                    setMode(isRegisterMode);
+                }
+            }
+
+            function setMode(register) {
+                isRegisterMode = register;
+                clearMessage();
+                if (isRegisterMode) {
+                    authTitle.textContent = 'Реєстрація';
+                    authDescription.textContent = 'Створіть акаунт для швидкого оформлення замовлень';
+                    nameGroup.style.display = 'flex';
+                    loginOptions.style.display = 'none';
+                    submitBtn.textContent = 'Зареєструватися';
+                    switchText.textContent = 'Вже є акаунт?';
+                    switchModeBtn.textContent = 'Увійти';
+                } else {
+                    authTitle.textContent = 'Вхід у кабінет';
+                    authDescription.textContent = 'Авторизуйтесь для відстеження замовлень';
+                    nameGroup.style.display = 'none';
+                    loginOptions.style.display = 'flex';
+                    submitBtn.textContent = 'Увійти';
+                    switchText.textContent = 'Немає акаунту?';
+                    switchModeBtn.textContent = 'Зареєструватися';
+                }
+            }
+
+            switchModeBtn.addEventListener('click', function () {
+                setMode(!isRegisterMode);
+            });
+
+            forgotPasswordLink.addEventListener('click', function (e) {
+                e.preventDefault();
+                showMessage('Для відновлення паролю напишіть нам у Telegram @nataliya_zyma або зателефонуйте 097 829 59 59.', 'success');
+            });
+
+            authForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                clearMessage();
+
+                const email = emailInput.value.trim().toLowerCase();
+                const password = passwordInput.value;
+                const name = nameInput.value.trim();
+
+                if (!email || !email.includes('@')) {
+                    showMessage('Введіть коректний Email.', 'error');
+                    return;
+                }
+                if (password.length < 4) {
+                    showMessage('Пароль має містити щонайменше 4 символи.', 'error');
+                    return;
+                }
+
+                const users = getUsers();
+
+                if (isRegisterMode) {
+                    if (!name) {
+                        showMessage("Введіть ваше ім'я.", 'error');
+                        return;
+                    }
+                    const exists = users.some(function (u) { return u.email === email; });
+                    if (exists) {
+                        showMessage('Акаунт з таким Email уже існує. Спробуйте увійти.', 'error');
+                        return;
+                    }
+
+                    const newUser = { name: name, email: email, password: password };
+                    users.push(newUser);
+                    saveUsers(users);
+
+                    const sessionData = JSON.stringify({ name: newUser.name, email: newUser.email });
+                    localStorage.setItem(SESSION_KEY, sessionData);
+
+                    renderSession();
+                    showMessage('Акаунт успішно створено!', 'success');
+                } else {
+                    const user = users.find(function (u) { return u.email === email && u.password === password; });
+                    if (!user) {
+                        showMessage('Невірний Email або пароль.', 'error');
+                        return;
+                    }
+
+                    const sessionData = JSON.stringify({ name: user.name, email: user.email });
+                    if (rememberMeInput.checked) {
+                        localStorage.setItem(SESSION_KEY, sessionData);
+                        sessionStorage.removeItem(SESSION_KEY);
+                    } else {
+                        sessionStorage.setItem(SESSION_KEY, sessionData);
+                        localStorage.removeItem(SESSION_KEY);
+                    }
+
+                    renderSession();
+                    showMessage('Вхід виконано успішно!', 'success');
+                }
+            });
+
+            logoutBtn.addEventListener('click', function () {
+                localStorage.removeItem(SESSION_KEY);
+                sessionStorage.removeItem(SESSION_KEY);
+                authForm.reset();
+                setMode(false);
+                renderSession();
+                showMessage('Ви вийшли з акаунту.', 'success');
+            });
+
+            renderSession();
+        })();
+    </script>
 </body>
 </html>
