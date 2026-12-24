@@ -407,7 +407,7 @@
     }
 
     function renderFavoritesPage() {
-        if (!/favorites\.html$/i.test(window.location.pathname)) return;
+        if (!/(?:^|\/)favorites(?:\.html)?\/?$/i.test(window.location.pathname)) return;
         const main = document.querySelector('main.page-content');
         const emptyCard = main ? main.querySelector('.inner-card') : null;
         if (!main || !emptyCard) return;
@@ -531,7 +531,7 @@
     }
 
     function renderCartPage() {
-        if (!/cart\.html$/i.test(window.location.pathname)) return;
+        if (!/(?:^|\/)cart(?:\.html)?\/?$/i.test(window.location.pathname)) return;
         const main = document.querySelector('main.page-content');
         const emptyCard = main ? main.querySelector('.inner-card') : null;
         if (!main || !emptyCard) return;
