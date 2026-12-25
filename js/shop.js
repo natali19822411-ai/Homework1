@@ -357,6 +357,15 @@
                 grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
                 gap: 12px;
             }
+            .shop-delivery-fields {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                gap: 12px;
+                padding: 12px;
+                background-color: #FAF6F0;
+                border: 1px solid #EAE0D6;
+                border-radius: 12px;
+            }
             .shop-input, .shop-select, .shop-textarea {
                 width: 100%;
                 box-sizing: border-box;
@@ -366,7 +375,7 @@
                 font-family: inherit;
                 font-size: 13.5px;
                 color: #3C2F28;
-                background-color: #FAF6F0;
+                background-color: #FFFFFF;
             }
             .shop-textarea {
                 min-height: 70px;
@@ -476,12 +485,24 @@
         });
     }
 
+    function toAbsoluteImageUrl(imgPath) {
+        if (!imgPath) return '';
+        if (/^https?:\/\//i.test(imgPath)) return imgPath;
+        const clean = imgPath.replace(/^\/+/, '');
+        return `${window.location.origin}/${clean}`;
+    }
+
     function buildTelegramOrderText(cart, totalSum, formValues) {
         const lines = cart.map((item, idx) => {
             const qty = item.qty || 1;
             const lineSum = (item.price || 0) * qty;
             return `${idx + 1}. ${item.title} — ${qty} шт. × ${formatPrice(item.price)} = ${formatPrice(lineSum)}`;
         });
+
+        const deliveryLines = [`🚚 Доставка: ${formValues.deliveryLabel}`];
+        if (formValues.deliveryDetails) {
+            deliveryLines.push(formValues.deliveryDetails);
+        }
 
         return [
             '🛍 Нове замовлення NZ Atelier!',
@@ -491,18 +512,16 @@
             `💰 Разом до сплати: ${formatPrice(totalSum)}`,
             `👤 Ім'я: ${formValues.name}`,
             `📞 Телефон: ${formValues.phone}`,
-            `🚚 Доставка: ${formValues.delivery}`,
+            ...deliveryLines,
             formValues.comment ? `💬 Коментар: ${formValues.comment}` : ''
         ].filter((line, index, arr) => line !== '' || arr[index - 1] !== '').join('\n');
     }
 
-    async function sendOrderToTelegram(text) {
+    async function sendTextMessage(text) {
         const url = `https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`;
         const response = await fetch(url, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 chat_id: TG_CHAT_ID,
                 text: text
@@ -513,6 +532,56 @@
             throw new Error(data.description || 'Telegram API error');
         }
         return data;
+    }
+
+    async function sendOrderToTelegram(text, cart) {
+        const photos = cart
+            .map((item) => toAbsoluteImageUrl(item.image))
+            .filter(Boolean);
+
+        // Якщо є фото — відправляємо разом із замовленням
+        if (photos.length === 1) {
+            try {
+                const url = `https://api.telegram.org/bot${TG_BOT_TOKEN}/sendPhoto`;
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: TG_CHAT_ID,
+                        photo: photos[0],
+                        caption: text
+                    })
+                });
+                const data = await response.json();
+                if (response.ok && data.ok) return data;
+            } catch (e) {
+                // Якщо фото не вдалося відправити — нижче піде текстом
+            }
+        } else if (photos.length > 1) {
+            try {
+                const uniquePhotos = photos.slice(0, 10);
+                const media = uniquePhotos.map((photoUrl, idx) => {
+                    const item = { type: 'photo', media: photoUrl };
+                    if (idx === 0) item.caption = text;
+                    return item;
+                });
+                const url = `https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMediaGroup`;
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: TG_CHAT_ID,
+                        media: media
+                    })
+                });
+                const data = await response.json();
+                if (response.ok && data.ok) return data;
+            } catch (e) {
+                // Якщо альбом не вдалося відправити — нижче піде текстом
+            }
+        }
+
+        return sendTextMessage(text);
     }
 
     function showOrderSuccessMessage(main, emptyCard) {
@@ -536,6 +605,31 @@
             </p>
             <a href="index.html" class="btn-action">Повернутися до каталогу</a>
         `;
+    }
+
+    function renderDeliveryFields(container, type) {
+        if (!container) return;
+        if (type === 'nova_poshta') {
+            container.innerHTML = `
+                <input type="text" class="shop-input" id="js-del-city" placeholder="Місто *">
+                <input type="text" class="shop-input" id="js-del-branch" placeholder="Номер відділення / поштомату *">
+            `;
+        } else if (type === 'ukrposhta') {
+            container.innerHTML = `
+                <input type="text" class="shop-input" id="js-del-index" placeholder="Індекс *">
+                <input type="text" class="shop-input" id="js-del-city" placeholder="Місто *">
+                <input type="text" class="shop-input" id="js-del-address" placeholder="Адреса (вулиця, буд., кв.) *">
+            `;
+        } else if (type === 'meest') {
+            container.innerHTML = `
+                <input type="text" class="shop-input" id="js-del-city" placeholder="Місто *">
+                <input type="text" class="shop-input" id="js-del-branch" placeholder="Номер відділення Meest *">
+            `;
+        } else {
+            container.innerHTML = `
+                <input type="text" class="shop-input" id="js-del-other" placeholder="Вкажіть зручний спосіб доставки або місто/деталі *">
+            `;
+        }
     }
 
     function renderCartPage() {
@@ -604,11 +698,13 @@
                     <input type="tel" class="shop-input" id="js-order-phone" placeholder="Телефон (наприклад, 097 000 00 00) *">
                 </div>
                 <select class="shop-select" id="js-order-delivery">
-                    <option value="Нова Пошта (відділення / поштомат)">Нова Пошта (відділення / поштомат)</option>
-                    <option value="Укрпошта">Укрпошта</option>
-                    <option value="Самовивіз / домовленість (Київ)">Самовивіз / домовленість (Київ)</option>
+                    <option value="nova_poshta">Нова Пошта</option>
+                    <option value="ukrposhta">Укрпошта</option>
+                    <option value="meest">Meest Пошта</option>
+                    <option value="other">Інший спосіб</option>
                 </select>
-                <textarea class="shop-textarea" id="js-order-comment" placeholder="Колір, розмір, побажання або номер відділення..."></textarea>
+                <div class="shop-delivery-fields" id="js-delivery-fields"></div>
+                <textarea class="shop-textarea" id="js-order-comment" placeholder="Колір, розмір або інші побажання..."></textarea>
                 <p class="shop-error-text" id="js-order-error" style="display:none;"></p>
                 <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
                     <button type="button" class="btn-action" id="js-submit-order">Підтвердити замовлення</button>
@@ -630,8 +726,18 @@
 
         const openBtn = document.getElementById('js-open-checkout');
         const panel = document.getElementById('js-checkout-panel');
+        const deliverySelect = document.getElementById('js-order-delivery');
+        const deliveryFields = document.getElementById('js-delivery-fields');
         const submitBtn = document.getElementById('js-submit-order');
         const errorEl = document.getElementById('js-order-error');
+
+        renderDeliveryFields(deliveryFields, deliverySelect ? deliverySelect.value : 'nova_poshta');
+
+        if (deliverySelect) {
+            deliverySelect.addEventListener('change', () => {
+                renderDeliveryFields(deliveryFields, deliverySelect.value);
+            });
+        }
 
         if (openBtn && panel) {
             openBtn.addEventListener('click', () => {
@@ -646,7 +752,7 @@
             submitBtn.addEventListener('click', async () => {
                 const nameVal = (document.getElementById('js-order-name')?.value || '').trim();
                 const phoneVal = (document.getElementById('js-order-phone')?.value || '').trim();
-                const deliveryVal = document.getElementById('js-order-delivery')?.value || '';
+                const deliveryType = deliverySelect ? deliverySelect.value : 'nova_poshta';
                 const commentVal = (document.getElementById('js-order-comment')?.value || '').trim();
 
                 if (!nameVal || !phoneVal) {
@@ -657,6 +763,59 @@
                     return;
                 }
 
+                let deliveryLabel = 'Нова Пошта';
+                let deliveryDetails = '';
+
+                if (deliveryType === 'nova_poshta') {
+                    const city = (document.getElementById('js-del-city')?.value || '').trim();
+                    const branch = (document.getElementById('js-del-branch')?.value || '').trim();
+                    if (!city || !branch) {
+                        if (errorEl) {
+                            errorEl.textContent = 'Будь ласка, вкажіть місто та номер відділення Нової Пошти.';
+                            errorEl.style.display = 'block';
+                        }
+                        return;
+                    }
+                    deliveryLabel = 'Нова Пошта';
+                    deliveryDetails = `📍 Місто: ${city}\n📦 Відділення / поштомат: ${branch}`;
+                } else if (deliveryType === 'ukrposhta') {
+                    const index = (document.getElementById('js-del-index')?.value || '').trim();
+                    const city = (document.getElementById('js-del-city')?.value || '').trim();
+                    const address = (document.getElementById('js-del-address')?.value || '').trim();
+                    if (!index || !city || !address) {
+                        if (errorEl) {
+                            errorEl.textContent = 'Будь ласка, вкажіть індекс, місто та адресу для Укрпошти.';
+                            errorEl.style.display = 'block';
+                        }
+                        return;
+                    }
+                    deliveryLabel = 'Укрпошта';
+                    deliveryDetails = `📮 Індекс: ${index}\n📍 Місто: ${city}\n🏠 Адреса: ${address}`;
+                } else if (deliveryType === 'meest') {
+                    const city = (document.getElementById('js-del-city')?.value || '').trim();
+                    const branch = (document.getElementById('js-del-branch')?.value || '').trim();
+                    if (!city || !branch) {
+                        if (errorEl) {
+                            errorEl.textContent = 'Будь ласка, вкажіть місто та номер відділення Meest Пошти.';
+                            errorEl.style.display = 'block';
+                        }
+                        return;
+                    }
+                    deliveryLabel = 'Meest Пошта';
+                    deliveryDetails = `📍 Місто: ${city}\n📦 Відділення Meest: ${branch}`;
+                } else {
+                    const other = (document.getElementById('js-del-other')?.value || '').trim();
+                    if (!other) {
+                        if (errorEl) {
+                            errorEl.textContent = 'Будь ласка, опишіть бажаний спосіб доставки.';
+                            errorEl.style.display = 'block';
+                        }
+                        return;
+                    }
+                    deliveryLabel = 'Інший спосіб';
+                    deliveryDetails = `📝 Деталі: ${other}`;
+                }
+
                 if (errorEl) errorEl.style.display = 'none';
                 submitBtn.disabled = true;
                 const prevText = submitBtn.textContent;
@@ -665,12 +824,13 @@
                 const orderText = buildTelegramOrderText(cart, totalSum, {
                     name: nameVal,
                     phone: phoneVal,
-                    delivery: deliveryVal,
+                    deliveryLabel: deliveryLabel,
+                    deliveryDetails: deliveryDetails,
                     comment: commentVal
                 });
 
                 try {
-                    await sendOrderToTelegram(orderText);
+                    await sendOrderToTelegram(orderText, cart);
                     saveList(CART_KEY, []);
                     updateHeaderBadges();
                     showOrderSuccessMessage(main, emptyCard);
